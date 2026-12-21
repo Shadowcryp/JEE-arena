@@ -3,8 +3,15 @@ services:
     name: jee-arena
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: "npm install"
     startCommand: "node server.js"
     envVars:
       - key: NODE_VERSION
         value: "20"
+      # Persistent SQLite lives here if you attach a Render Disk mounted at /data.
+      # Without a disk the DB falls back to memory (browsers keep a local copy).
+      - key: JEE_DB_PATH
+        value: "/data/jee-arena.db"
+      # Optional Google sign-in:
+      # - key: GOOGLE_CLIENT_ID
+      #   sync: false

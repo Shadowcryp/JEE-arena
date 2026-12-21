@@ -1,115 +1,90 @@
-# ⚡ JEE Arena
+# ⚡ JEE Arena v2
 
-A JEE practice site for two people. Play solo (practice / mock tests) or **battle online — you on
-your phone, your friend on theirs, invited by a link.**
+A production-grade JEE Main & Advanced prep platform: Bento home dashboard, **20,829 questions**
+(20,000 parametric PYQ-pattern + 600 Section-B numericals + 229 hand-written), NTA-style +4/−1 mock
+tests, SM-2 spaced-repetition mistake notebook, chapter mastery heatmap, real accounts with cloud sync,
+global ELO leaderboard, and live **1v1 WebSocket battles** with quick matchmaking.
 
-229 questions across Physics, Chemistry and Maths, every one with 4 options and a worked explanation —
-including 31 PYQ-style questions (JEE Main / Advanced, memory-based).
-
----
-
-## 1. Play a live battle (two phones)
-
-The battle needs the small Node server in this folder — no dependencies, no database, just Node.
+## Quick start
 
 ```bash
-cd jee-arena
-node server.js            # → http://localhost:3000
+npm install
+npm start            # → http://localhost:3000
 ```
 
-Open `http://localhost:3000` in a browser and you're in. Battle flow:
-
-1. Tap **⚔ Battle** in the sidebar → type your name → **Create battle & get invite link**.
-2. Send the link (WhatsApp / anywhere) or share the 5-character code with your friend.
-3. Your friend opens the link, types their name, taps **Join the battle**.
-4. Both tap **I'm ready** → 3-2-1 countdown → same question on both phones at the same time.
-5. **100 points** for a correct answer + up to **50 speed bonus** for answering fast. Wrong or no
-   answer = 0. The correct answer and explanation are revealed, then the next question loads.
-6. After the last question the winner is announced, with a question-by-question recap, and a
-   **Rematch** button.
-
-The host can change the rules in the lobby: **5 / 10 / 15 / 20 questions**, **15 / 25 / 45 / 60
-seconds per question**, and **all questions vs PYQ only**.
-
-### Playing from two different phones (different Wi-Fi or mobile data)
-
-`localhost` only works on the computer running the server, so for two phones you need the server
-reachable by both. Two easy ways:
-
-**A. Same Wi-Fi (no setup).** Find your computer's local IP (`ipconfig` on Windows, `ifconfig` or
-`ip addr` on Mac/Linux — looks like `192.168.1.7`), then open `http://192.168.1.7:3000` on both
-phones. The invite link is generated from whatever address you opened, so it will just work.
-
-**B. Deploy it free (works on any network).** The server is a plain Node app with zero dependencies,
-so it runs as-is on Render / Railway / Fly.io / a VPS:
-
-- Render → **New → Web Service** → upload this folder → Build command: *(none)* → Start command:
-  `node server.js`. Render sets `PORT` automatically and the server respects it.
-- Then share the public URL and battle from anywhere on mobile data.
-
-> Note: rooms live in memory. If the server restarts, active battles end (start a new one).
-
----
-
-## 2. Solo use (no server needed)
-
-Open **`jee-arena.html`** — the whole app in one file, offline, no server, no internet.
-Battle obviously needs the server, but everything else works from the file.
+Open the printed link on both phones (same Wi-Fi) or deploy it (any network) and battle over mobile data.
 
 | File | What it is |
 |---|---|
-| `jee-arena.html` | Whole app bundled into one file (offline solo use) |
-| `index.html` | App shell + styles — this is what the server serves at `/` |
-| `data.js` | All 229 questions (shared by the browser and the server) |
-| `app.js` | Practice, mock tests, XP, leaderboard, progress, question bank, battle client |
-| `server.js` | Battle server: rooms, invite links, live question sync, scoring (zero deps) |
-| `build.py` | `python3 build.py` → rebuilds `jee-arena.html` from `index.html` + `data.js` + `app.js` |
+| `index.html` | App shell + full dark UI (Bento home, NTA mock, palette, bottom nav, auth modal) |
+| `data.js` | 229 curated questions + 20,000 parametric PYQ-pattern engine + 600 numericals |
+| `app.js` | All client logic: dashboard, practice, mocks, SM-2, heatmap, auth/sync, WS battles |
+| `server.js` | HTTP API + WebSocket server: auth, sync, leaderboard, rooms, matchmaking, ELO |
+| `splash.js` | 18-second 3D motivational short film (offline, zero deps) + Settings → Replay intro |
 
----
+## Features
 
-## What's inside (solo modes)
+- **🏠 Bento dashboard** — greeting, XP/level bar, streak, today's goal, quick actions, due reviews,
+  weakest chapters, global top-5, question of the day.
+- **∑ KaTeX math (v3 engine)** — chunk-based Unicode→LaTeX renderer: formulas, integrals,
+  vectors, units and chemical equations render as crisp LaTeX (CDN, graceful
+  plain-text fallback offline). Verified 0 errors / ~8.9k strings against strict KaTeX.
+- **📋 NTA CBT mocks** — Physics/Chemistry/Maths tabs, Section A (MCQ) + B (numerical),
+  color-coded question palette (answered / not answered / marked / answered & marked),
+  Save & Next / Mark for Review / Clear, live +4/−1 score, section-wise report card.
+- **📕 SM-2 mistake notebook** — misses resurface at 1d → 3d → 7d → mastered; due/scheduled/
+  mastered tabs, review sessions, practice-anything-early.
+- **🗺 Mastery heatmap** — per-chapter accuracy × volume × avg time/question + activity chart.
+- **👤 Accounts & sync** — username/password (scrypt) + optional Google OAuth; XP, answers,
+  SM-2 state, sessions and battles merge across devices (SQLite, `JEE_DB_PATH`).
+- **🏆 Global leaderboard** — ELO (K=32) for rated 1v1s, XP ladder, tiers
+  🌱 Rookie → ⚔ Aspirant → 🔥 Topper → 💎 Ranker → 👑 AIR 1, streaks, W/L/D.
+- **⚔ Live battles** — WebSocket sync (<100 ms), typing/thinking indicators, auto-reconnect with
+  backoff (SSE fallback), private invite-link rooms + **quick matchmaking**, post-match
+  **Speed vs Accuracy** SVG graph + round recap, ELO + XP on rated games.
+- **📱 Mobile app feel** — bottom nav, More sheet, slide-over palette, safe-area padding,
+  zero horizontal overflow.
+- **Kept from v1** — hints, rough scratchpad, sounds, confetti, motivation lines, 3D intro,
+  guest profiles A/B with full offline mode.
 
-- **Practice** — instant feedback, explanation after every question, streak bonuses.
-- **Mock test** — no feedback until the end, optional countdown, answer sheet, full score.
-- **Two profiles** — hit **⇄** in the sidebar to switch between you and your friend.
-- **Leaderboard** — head-to-head XP race + subject-wise accuracy.
-- **My progress** — XP/level, weakest and strongest chapters, activity chart, session history.
-- **Question bank** — browse/search all 229 questions, filter by subject or PYQ only.
-- Filters everywhere: subject, difficulty (Warm-up / Main / Advanced), **PYQ only**, length.
+## Battle flow
 
-Keyboard: `1`–`4` to answer, `Enter` for next, `←` `→` in a mock test.
+1. **Battle → Quick match** (anyone online) or **Create private battle** → share link/code.
+2. Both tap **I'm ready** → 3-2-1 → same question, same timer, both phones.
+3. **100 pts + up to 50 speed bonus** per correct answer. Reveal + explanation, next round.
+4. Result screen: winner, ELO swing, Speed-vs-Accuracy graph, recap, **Rematch**.
 
-## Question bank
+Reloading mid-battle rejoins automatically; dropped sockets reconnect without losing rounds.
 
-229 questions: Physics 70, Chemistry 69, Maths 90. 31 are tagged **PYQ** with a year badge
-(memory-based, representative of past JEE Main / Advanced patterns).
+## Environment
 
-Add your own to `data.js`:
+See [`.env.example`](.env.example). Key vars:
 
-```js
-{ s:"Physics", c:"Thermodynamics", lvl:2, pyq:true, yr:"2024",
-  q:"Question text?",
-  o:["Option A","Option B","Option C","Option D"],
-  a:1,                       // index of the correct option
-  e:"One-line explanation." },
-```
+| Var | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | HTTP + WebSocket port (Render sets it) |
+| `JEE_DB_PATH` | `./jee-arena.db` | SQLite file. On Render, attach a Disk at `/data` and set `/data/jee-arena.db`. Falls back to memory if unwritable (clients keep local copies). |
+| `GOOGLE_CLIENT_ID` | _(unset)_ | Web OAuth client ID → enables "Continue with Google". |
 
-Then `python3 build.py` (or just restart the server — it re-reads `data.js` on boot).
+## Deploy (Render)
 
-## How the battle server works (short version)
+`render.yaml` is included: build `npm install`, start `node server.js` (Node 20).
+For persistent accounts/leaderboard, add a **Disk** mounted at `/data`.
+Docker: `docker build -t jee-arena . && docker run -p 7860:7860 jee-arena`.
 
-- `POST /api/create` → makes a room, returns a 5-char code + private player token.
-- `POST /api/join` → adds the second player (third person gets "battle already full").
-- `GET /api/events` → Server-Sent Events stream; every player gets a personalised state view that
-  **never includes the correct answer until the reveal**.
-- `POST /api/answer` → locks in a choice; when both have answered (or the timer runs out) the round
-  is scored, revealed for 4.5 s, then the next question starts.
-- `POST /api/ready`, `/api/settings`, `/api/rematch`, `/api/leave` → lobby + rematch control.
-- Rooms are deleted after 2 hours, or 45 min after everyone leaves.
-- Reloading mid-battle rejoins your seat automatically (your token is kept in `localStorage`).
+## API sketch
+
+- Auth: `POST /api/auth/{register,login,google,logout}`, `GET /api/auth/me`, `GET /api/config`
+- Sync: `GET|POST /api/sync` (Bearer token; deep-merges answered/mistakes/sessions/days/battles)
+- Board: `GET /api/leaderboard?sort=elo|xp&limit=50`
+- Battle REST: `/api/{create,join,answer,ready,settings,rematch,leave,peek,events,health}`
+- Queue: `/api/queue/{join,leave,status}`
+- WS `/ws`: `hello` → `welcome|state`; `answer|ready|settings|rematch|leave|typing|queue_join|queue_leave|ping`
 
 ## Notes
 
-- Solo progress/XP is stored in the browser's `localStorage` (per device).
-- Battle scores are not added to your solo XP — battles are their own thing.
-- In the Arena in-app preview, storage is sandboxed, so solo progress won't persist between reloads.
+- Solo + guest mode work fully offline as `file://`; server features need `npm start`.
+- Battles are rated only when **both** players are signed in; guests still earn local XP/history.
+- KaTeX + Google scripts are CDN with offline fallbacks — the app never hard-depends on them.
+- Hardened server: whitelisted static files (DB/source never served), per-IP auth
+  rate limiting (30/min), scrypt password hashing, `nosniff` headers.

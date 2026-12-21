@@ -1,12 +1,21 @@
 /* ============================================================
-   JEE Arena — 3D motivational story splash
+   JEE Arena — 18-second 3D motivational short film
    A tiny software-3D engine (perspective projection, painter's
    algorithm, point clouds, boxes, quads) rendered on a 2D canvas.
+   Cinematic cut: letterbox bars, film grain, crossfades, push-in
+   camera, title card, flash-frame beats. Six scenes, 18.0 seconds,
+   then the CTA hands over to the app.
    No libraries, no network, no assets — works offline.
-   Six scenes tell the JEE story; then it hands over to the app.
    ============================================================ */
 (function () {
   "use strict";
+
+  // Global replay hook (Settings → Replay intro). Defined first so it
+  // exists even when the splash auto-skips as already-seen.
+  window.JEESplashReplay = function () {
+    try { sessionStorage.removeItem("jee_arena_splash_seen"); } catch (e) {}
+    location.reload();
+  };
 
   const splash = document.getElementById("splash");
   if (!splash) return;
@@ -38,14 +47,14 @@
   } catch (e) {}
 
   /* ---------------- screen + camera ---------------- */
-  let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, FOCAL = 700, camY = 0, roll = 0;
+  let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, FOCAL = 700, baseFOCAL = 700, camY = 0, roll = 0;
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 1.75);
     W = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
     canvas.style.width = W + "px"; canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    CX = W / 2; CY = H / 2; FOCAL = Math.max(460, Math.min(W, H) * (W > 900 ? 0.95 : 0.98));
+    CX = W / 2; CY = H / 2; FOCAL = Math.max(460, Math.min(W, H) * (W > 900 ? 0.95 : 0.98)); baseFOCAL = FOCAL;
   }
   resize();
   window.addEventListener("resize", resize);
@@ -630,18 +639,20 @@
   /* ============================================================
      STORY TIMELINE
      ============================================================ */
+  // DIRECTOR'S CUT — 18.0 seconds total (2.6+2.6+3.0+3.2+3.2+3.4)
   const ACTS = [
-    { dur: 3.7, tag: "01 · THE DREAM",    title: "EK SAPNA: IIT.",              sub: "Ek seat. Ek rank. Ek nayi zindagi.",             build: buildDream,    draw: drawDream },
-    { dur: 3.5, tag: "02 · THE TRAP",     title: "PHONE. REELS. “5 MIN BAS.”",  sub: "Yahin se rank girta hai — roz, thoda-thoda.",     build: buildDistract, draw: drawDistract },
-    { dur: 3.8, tag: "03 · THE CHOICE",   title: "BOOK KHOLO. PEN UTHAO.",      sub: "Ek decision — aur speed hi speed badal jaati hai.", build: buildChoice,  draw: drawChoice },
-    { dur: 4.0, tag: "04 · THE WALL",     title: "MOCK: 42 / 300.",             sub: "Har ranker yahin girta hai. Aur yahin se uthta hai.", build: buildWall, draw: drawWall },
-    { dur: 4.0, tag: "05 · THE CLIMB",    title: "4 HOURS. 50 QUESTIONS. ROZ.", sub: "Consistency hi asli syllabus hai.",                build: buildClimb,   draw: drawClimb },
-    { dur: 4.8, tag: "06 · THE RANK",     title: "RANK 1? BAN SAKTA HAI.",      sub: "Aaj se. Abhi se. Isi second se.",                  build: buildRank,    draw: drawRank }
+    { dur: 2.6, tag: "SCENE 01 · THE DREAM", title: "EK SAPNA: IIT.",              sub: "Ek seat. Ek rank. Ek nayi zindagi.",          build: buildDream,    draw: drawDream },
+    { dur: 2.6, tag: "SCENE 02 · THE TRAP",  title: "PHONE. REELS. “5 MIN BAS.”",  sub: "Yahin rank girta hai — roz, thoda-thoda.",     build: buildDistract, draw: drawDistract },
+    { dur: 3.0, tag: "SCENE 03 · THE CHOICE", title: "BOOK KHOLO. PEN UTHAO.",     sub: "Ek decision — aur poori kahaani badal jaati hai.", build: buildChoice,  draw: drawChoice },
+    { dur: 3.2, tag: "SCENE 04 · THE WALL",  title: "MOCK: 42 / 300.",             sub: "Har ranker yahin girta hai. Aur yahin se uthta hai.", build: buildWall, draw: drawWall },
+    { dur: 3.2, tag: "SCENE 05 · THE CLIMB", title: "4 GHANTE. 50 SAWAL. ROZ.",    sub: "Consistency hi asli syllabus hai.",             build: buildClimb,   draw: drawClimb },
+    { dur: 3.4, tag: "SCENE 06 · THE RANK",  title: "RANK 1? BAN SAKTA HAI.",      sub: "Aaj se. Abhi se. Isi second se.",               build: buildRank,    draw: drawRank }
   ];
 
   const playActs = invited ? [ACTS[5]] : ACTS;
   if (invited) { playActs[0] = Object.assign({}, ACTS[5], { dur: 2.0, title: "RANK 1? BAN SAKTA HAI.", tag: "JEE BATTLE · ENTER" }); }
   const TOTAL = playActs.reduce((a, b) => a + b.dur, 0);
+  try { window.__JEE_SPLASH_TOTAL__ = TOTAL; } catch (e) {}
 
   /* ---------------- DOM state ---------------- */
   const now = new Date();
@@ -653,6 +664,57 @@
 
   let actIdx = 0, actT = 0, totalT = 0, last = 0, running = false, closed = false;
   let ctaShown = false, ctaTimer = null, guardTimer = null;
+  let flash = 0;               // white flash-frame energy (1 → 0)
+  let barsT = 0;               // letterbox slide-in progress (0 → 1)
+
+  /* ---------------- cinematic grade: fades, flash, letterbox, grain, title ---------------- */
+  function drawFilmGrade(dt, a) {
+    // crossfade through black between scenes
+    const fadeIn = clamp(actT / 0.35, 0, 1);
+    const fadeOut = clamp((a.dur - actT) / 0.30, 0, 1);
+    const blk = 1 - Math.min(fadeIn, fadeOut);
+    // flash frames decay fast
+    if (flash > 0) {
+      ctx.fillStyle = "rgba(255,255,255," + (flash * 0.5).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+      flash = Math.max(0, flash - dt * 6);
+    }
+    if (blk > 0.003) {
+      ctx.fillStyle = "rgba(2,3,8," + blk.toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+    // opening title card over scene 1
+    if (!invited && actIdx === 0 && actT < 1.6) {
+      const ta = actT < 0.25 ? actT / 0.25 : clamp((1.6 - actT) / 0.5, 0, 1);
+      if (ta > 0.01) {
+        ctx.save();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        try { ctx.letterSpacing = "8px"; } catch (e) {}
+        ctx.fillStyle = "rgba(196,181,253," + (ta * 0.95).toFixed(3) + ")";
+        ctx.font = "800 " + Math.max(13, Math.min(20, W * 0.022)) + "px ui-sans-serif,system-ui,sans-serif";
+        ctx.fillText("A  J E E  A R E N A  F I L M", CX, CY - Math.min(H * 0.16, 130));
+        try { ctx.letterSpacing = "0px"; } catch (e) {}
+        ctx.restore();
+      }
+    }
+    // letterbox bars slide in during the first second
+    barsT = Math.min(1, barsT + dt * 1.4);
+    const ease = 1 - Math.pow(1 - barsT, 3);
+    const bh = Math.round(H * 0.062 * ease);
+    if (bh > 0) {
+      ctx.fillStyle = "#010204";
+      ctx.fillRect(0, 0, W, bh);
+      ctx.fillRect(0, H - bh, W, bh);
+      ctx.fillStyle = "rgba(124,92,255,.28)";
+      ctx.fillRect(0, bh, W, 1);
+      ctx.fillRect(0, H - bh - 1, W, 1);
+    }
+    // 35mm grain: a whisper of dancing specks
+    ctx.fillStyle = "rgba(255,255,255,.06)";
+    for (let g = 0; g < 70; g++) {
+      ctx.fillRect(Math.random() * W, bh + Math.random() * (H - bh * 2), 1.3, 1.3);
+    }
+  }
 
   function updateCaption() {
     const a = playActs[actIdx];
@@ -673,6 +735,8 @@
   function startAct(i) {
     actIdx = i; actT = 0;
     camY = 0; roll = 0;
+    if (i === 2) flash = 1;        // THE CHOICE hits like lightning
+    if (i === playActs.length - 1 && playActs.length > 1) flash = Math.max(flash, 0.7); // THE RANK ignites
     playActs[i].build();
     updateCaption();
   }
@@ -681,9 +745,21 @@
     if (ctaShown) return;
     ctaShown = true;
     splash.classList.add("cta-on");
-    if (elCta) elCta.classList.add("show");
+    if (elCta) {
+      elCta.classList.add("show");
+      // end-credit card (injected once, styled inline — no CSS dependency)
+      if (!elCta.querySelector("[data-film-credit]") && document.createElement) {
+        try {
+          const credit = document.createElement("div");
+          credit.setAttribute("data-film-credit", "1");
+          credit.style.cssText = "margin-top:16px;font-size:11px;font-weight:800;letter-spacing:3px;color:#67e8f9;opacity:.85";
+          credit.textContent = "★ STARRING: YOU · DIRECTED BY CONSISTENCY ★";
+          elCta.appendChild(credit);
+        } catch (e) {}
+      }
+    }
     clearTimeout(ctaTimer);
-    ctaTimer = setTimeout(close, invited ? 1300 : 7500);
+    ctaTimer = setTimeout(close, invited ? 1300 : 6000);
   }
 
   function close() {
@@ -707,12 +783,17 @@
     actT += dt; totalT += dt;
     const a = playActs[actIdx];
 
+    // slow push-in: focal length breathes +5% across each scene
+    FOCAL = baseFOCAL * (1 + 0.05 * clamp(actT / a.dur, 0, 1));
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     if (roll) { ctx.translate(CX, CY); ctx.rotate(roll); ctx.translate(-CX, -CY); }
+    if (!invited && actIdx === 3) ctx.translate(rnd(-3, 3), rnd(-2, 2)); // handheld shake on THE WALL
     camY = 0;
     try { a.draw(dt, actT); } catch (err) { /* never let a frame kill the splash */ }
     ctx.restore();
+    FOCAL = baseFOCAL;
+    drawFilmGrade(dt, a);
 
     if (elBar) elBar.style.width = clamp((totalT / TOTAL) * 100, 0, 100) + "%";
 
@@ -750,7 +831,7 @@
   if (elEnter) elEnter.addEventListener("click", function (e) { e.stopPropagation(); close(); });
   if (elSkip) elSkip.addEventListener("click", function (e) { e.stopPropagation(); close(); });
 
-  guardTimer = setTimeout(close, invited ? 9000 : 36000);
+  guardTimer = setTimeout(close, invited ? 8000 : 28000);
 
   if (reduced) {
     staticVersion();
