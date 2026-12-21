@@ -287,7 +287,7 @@ function sanitizeSettings(s) {
     : [1, 2, 3];
   const count = Math.max(3, Math.min(30, Number(s.count) || 10));
   const rawTimer = s.timer === 0 || s.timer === "0" ? 0 : Number(s.timer);
-  const timer = rawTimer === 0 ? 0 : Math.max(15, Math.min(300, rawTimer || 0));
+  const timer = rawTimer === 0 ? 0 : (Number.isFinite(rawTimer) && rawTimer > 0 ? Math.max(15, Math.min(300, rawTimer)) : 0);
   const pyqOnly = !!s.pyqOnly;
   const chapter = typeof s.chapter === "string" && s.chapter.trim() ? s.chapter.trim().slice(0, 60) : "all";
   return { subjects: subjects.length ? subjects : ["Physics", "Chemistry", "Maths"],
@@ -647,6 +647,7 @@ setInterval(() => {
 /* ============================================================
    HTTP helpers
    ============================================================ */
+const STATIC_OK = new Set(["/index.html", "/app.js", "/data.js", "/splash.js"]);
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -660,7 +661,8 @@ const MIME = {
 function sendJson(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8",
-    "Content-Length": Buffer.byteLength(body), "Cache-Control": "no-store" });
+    "Content-Length": Buffer.byteLength(body), "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff" });
   res.end(body);
 }
 function readBody(req) {
@@ -683,6 +685,21 @@ function bearerUser(req, body) {
 }
 function validUsername(name) {
   return typeof name === "string" && /^[A-Za-z0-9_]{3,20}$/.test(name.trim());
+}
+
+/* simple per-IP rate limiting for auth endpoints (brute-force protection) */
+const rateBuckets = new Map();
+function rateLimited(req, key, max, windowMs) {
+  const ip = (req.socket && req.socket.remoteAddress) || "?";
+  const k = key + "|" + ip;
+  const now = Date.now();
+  let b = rateBuckets.get(k);
+  if (!b || now - b.start > windowMs) { b = { start: now, n: 0 }; rateBuckets.set(k, b); }
+  b.n++;
+  if (rateBuckets.size > 5000) {
+    for (const [kk, vv] of rateBuckets) if (now - vv.start > windowMs) rateBuckets.delete(kk);
+  }
+  return b.n > max;
 }
 
 /* progress merge: union of answered, mistakes, sessions, days */
@@ -740,6 +757,7 @@ const server = http.createServer(async (req, res) => {
 
   /* ---------- AUTH ---------- */
   if (pathname === "/api/auth/register" && req.method === "POST") {
+    if (rateLimited(req, "auth", 30, 60000)) return sendJson(res, 429, { error: "Too many attempts — wait a minute and retry." });
     const b = await readBody(req);
     const username = (b.username || "").trim();
     if (!validUsername(username)) return sendJson(res, 400, { error: "Username must be 3–20 chars (letters, numbers, _)." });
@@ -755,6 +773,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/api/auth/login" && req.method === "POST") {
+    if (rateLimited(req, "auth", 30, 60000)) return sendJson(res, 429, { error: "Too many attempts — wait a minute and retry." });
     const b = await readBody(req);
     const user = dbGetUserByName((b.username || "").trim());
     if (!user || !verifyPassword(b.password || "", user.pass_salt, user.pass_hash))
@@ -765,6 +784,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/api/auth/google" && req.method === "POST") {
+    if (rateLimited(req, "auth", 30, 60000)) return sendJson(res, 429, { error: "Too many attempts — wait a minute and retry." });
     const b = await readBody(req);
     if (!b.idToken) return sendJson(res, 400, { error: "Missing Google credential." });
     try {
@@ -998,14 +1018,17 @@ const server = http.createServer(async (req, res) => {
       questions: QUESTIONS.length, db: dbMode.split(":")[0], ws: !!WebSocketServer,
       ...dbCounts(), google: !!GOOGLE_CLIENT_ID });
 
-  /* ---------- static files ---------- */
+  /* ---------- static files (whitelisted — never serve .db/.env/server source) ---------- */
   let file = pathname === "/" ? "/index.html" : pathname;
-  if (pathname === "/sw.js") { res.writeHead(404); return res.end("no sw"); }
-  const abs = path.join(ROOT, path.normalize(file).replace(/^(\.\.[\\/\\])+/, ""));
-  if (!abs.startsWith(ROOT)) { res.writeHead(403); return res.end("forbidden"); }
+  const isGoogleVerify = /^\/google[a-z0-9]+\.html$/i.test(file);
+  if (!STATIC_OK.has(file) && !isGoogleVerify) {
+    res.writeHead(404, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" });
+    return res.end("Not found");
+  }
+  const abs = path.join(ROOT, file);
   fs.readFile(abs, (err, buf) => {
-    if (err) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(abs)] || "application/octet-stream", "Cache-Control": "no-store" });
+    if (err) { res.writeHead(404, { "Content-Type": "text/plain", "X-Content-Type-Options": "nosniff" }); return res.end("Not found"); }
+    res.writeHead(200, { "Content-Type": MIME[path.extname(abs)] || "application/octet-stream", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     res.end(buf);
   });
 });

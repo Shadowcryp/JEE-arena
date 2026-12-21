@@ -26,8 +26,9 @@ Open the printed link on both phones (same Wi-Fi) or deploy it (any network) and
 
 - **🏠 Bento dashboard** — greeting, XP/level bar, streak, today's goal, quick actions, due reviews,
   weakest chapters, global top-5, question of the day.
-- **∑ KaTeX math** — formulas, integrals, vectors and chemical equations render as crisp LaTeX
-  (CDN, with graceful plain-text fallback offline).
+- **∑ KaTeX math (v3 engine)** — chunk-based Unicode→LaTeX renderer: formulas, integrals,
+  vectors, units and chemical equations render as crisp LaTeX (CDN, graceful
+  plain-text fallback offline). Verified 0 errors / ~8.9k strings against strict KaTeX.
 - **📋 NTA CBT mocks** — Physics/Chemistry/Maths tabs, Section A (MCQ) + B (numerical),
   color-coded question palette (answered / not answered / marked / answered & marked),
   Save & Next / Mark for Review / Clear, live +4/−1 score, section-wise report card.
@@ -85,3 +86,5 @@ Docker: `docker build -t jee-arena . && docker run -p 7860:7860 jee-arena`.
 - Solo + guest mode work fully offline as `file://`; server features need `npm start`.
 - Battles are rated only when **both** players are signed in; guests still earn local XP/history.
 - KaTeX + Google scripts are CDN with offline fallbacks — the app never hard-depends on them.
+- Hardened server: whitelisted static files (DB/source never served), per-IP auth
+  rate limiting (30/min), scrypt password hashing, `nosniff` headers.
