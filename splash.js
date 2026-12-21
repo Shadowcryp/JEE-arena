@@ -8,6 +8,13 @@
 (function () {
   "use strict";
 
+  // Global replay hook (Settings → Replay intro). Defined first so it
+  // exists even when the splash auto-skips as already-seen.
+  window.JEESplashReplay = function () {
+    try { sessionStorage.removeItem("jee_arena_splash_seen"); } catch (e) {}
+    location.reload();
+  };
+
   const splash = document.getElementById("splash");
   if (!splash) return;
   const canvas = document.getElementById("splashCanvas");

@@ -1,12 +1,16 @@
 {
   "name": "jee-arena",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "JEE practice + live two-player battle quiz. Zero dependencies.",
+  "description": "JEE Main & Advanced prep platform — practice, NTA-style mocks, live 1v1 battles, accounts & global leaderboard.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "python3 build.py"
+    "dev": "node server.js",
+    "test": "node --check server.js && node --check app.js && node --check data.js && node --check splash.js && echo OK"
   },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
 }
