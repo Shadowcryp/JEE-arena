@@ -20,7 +20,7 @@ Open the printed link on both phones (same Wi-Fi) or deploy it (any network) and
 | `data.js` | 229 curated questions + 20,000 parametric PYQ-pattern engine + 600 numericals |
 | `app.js` | All client logic: dashboard, practice, mocks, SM-2, heatmap, auth/sync, WS battles |
 | `server.js` | HTTP API + WebSocket server: auth, sync, leaderboard, rooms, matchmaking, ELO |
-| `splash.js` | 3D motivational story intro (offline, zero deps) + Settings → Replay intro |
+| `splash.js` | 18-second 3D motivational short film (offline, zero deps) + Settings → Replay intro |
 
 ## Features
 
