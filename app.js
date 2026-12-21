@@ -40,13 +40,200 @@
   };
   const todayKey = () => new Date().toISOString().slice(0, 10);
 
+  /* ---------- sound effects (Web Audio API, zero external files) ---------- */
+  let soundOn = store.get("jee_arena_sound") !== "0";
+  let audioCtx = null;
+  function tone(freq, dur, type, vol, delay) {
+    if (!soundOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t0 = audioCtx.currentTime + (delay || 0);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(vol || 0.08, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    correct() { tone(587.3, 0.11, "triangle", 0.08, 0); tone(880, 0.16, "triangle", 0.09, 0.07); },
+    wrong()   { tone(220, 0.14, "sawtooth", 0.05, 0); tone(165, 0.18, "sawtooth", 0.05, 0.08); },
+    win()     { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.22, "triangle", 0.09, i * 0.09)); },
+    click()   { tone(440, 0.04, "sine", 0.03, 0); }
+  };
+
+  /* ---------- confetti celebration ---------- */
+  function launchConfetti() {
+    const canvas = $("#fxCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#7c5cff", "#22d3ee", "#34d399", "#fbbf24", "#fb7185", "#ffffff"];
+    const pieces = Array.from({ length: 85 }, () => ({
+      x: canvas.width * (0.2 + Math.random() * 0.6),
+      y: canvas.height * 0.28,
+      vx: (Math.random() - 0.5) * 11,
+      vy: -Math.random() * 10 - 4,
+      r: 4 + Math.random() * 5,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.25,
+      life: 1
+    }));
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      pieces.forEach((p) => {
+        if (p.life <= 0) return;
+        alive = true;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vr;
+        p.life -= 0.012;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
+        ctx.restore();
+      });
+      if (alive && ++frames < 140) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- shuffle options per question so Option A isn't predictable ---------- */
+
+  /* ---------- motivational lines (JEE / Discipline / Obsession) ---------- */
+  const MOTIVATION_LINES = [
+    ["Motivation gets you to open the book. Obsession keeps you solving at 2 AM.", "Lock in. One more question."],
+    ["Every question you skip today is a rank you hand to someone else tomorrow.", "Don't skip. Solve it."],
+    ["Talent stops at the first wall it can't break. Discipline keeps swinging until it shatters.", "Stay at the desk."],
+    ["Nobody cares how tired you feel. The NTA paper only reads what you solved.", "Execute anyway."],
+    ["Your competition is scrolling reels right now. Every problem you finish widens the gap.", "Win this hour."],
+    ["You don't need a new strategy. You need 50 honest questions without touching your phone.", "Start the timer."],
+    ["Getting a question wrong in practice is free. Getting it wrong in the exam costs a seat.", "Read the explanation."],
+    ["Comfort is quiet poison. Discomfort is the sound of your brain actually growing.", "Embrace the grind."],
+    ["1% better every single day for 365 days is 37.8x stronger. Never break the chain.", "Protect your streak."],
+    ["Ego wants easy questions to feel smart. Rankers hunt their weakest chapters.", "Turn on Smart Mode."],
+    ["The pain of studying lasts a few months. The pride of cracking JEE lasts a lifetime.", "Keep pushing."],
+    ["Stop waiting to 'feel ready.' Start solving and the momentum will catch up to you.", "Hit Start Practice."]
+  ];
+  let motIdx = Math.floor(Math.random() * MOTIVATION_LINES.length);
+
+  function openMotivation() {
+    const ov = $("#motOverlay");
+    if (!ov) return;
+    const [q, sub] = MOTIVATION_LINES[motIdx % MOTIVATION_LINES.length];
+    $("#motQuote").textContent = "“" + q + "”";
+    $("#motSub").textContent = sub;
+    ov.classList.add("open");
+    sfx.click();
+  }
+
+  function allChapters(subjects) {
+    const set = new Set();
+    QUESTIONS.forEach((q) => {
+      if (!subjects || !subjects.length || subjects.includes(q.s)) set.add(q.c);
+    });
+    return Array.from(set).sort();
+  }
+
+  function getHintFor(q) {
+    if (q.h) return q.h;
+    const firstSent = String(q.e || "").split(".")[0];
+    if (firstSent && firstSent.length > 10 && firstSent.length < 110) return firstSent + ".";
+    return `Focus on the core formula from ${q.c} (${q.s}). Eliminate options that violate units or limits.`;
+  }
+
+  let padOpen = false;
+  function renderScratchpadHTML() {
+    if (!padOpen) return "";
+    return `<div class="pad-wrap" id="padWrap">
+      <div class="pad-bar">
+        <span class="small muted" style="font-weight:700">✏ Rough Scratchpad</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn sm ghost" id="padPen" style="border-color:rgba(124,92,255,.5);color:#c4b5fd">Pen</button>
+          <button class="btn sm ghost" id="padErase">Eraser</button>
+          <button class="btn sm ghost" id="padClear">Clear</button>
+        </div>
+      </div>
+      <canvas class="pad-canvas" id="padCanvas"></canvas>
+    </div>`;
+  }
+
+  function wireScratchpad(view) {
+    const canvas = $("#padCanvas", view);
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.round(rect.width));
+    canvas.height = 230;
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    let drawing = false, erasing = false;
+
+    const getPos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: (pt.clientX - r.left) * (canvas.width / r.width), y: (pt.clientY - r.top) * (canvas.height / r.height) };
+    };
+    const start = (e) => { e.preventDefault(); drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+    const move = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+      ctx.strokeStyle = "#e8eefb";
+      ctx.lineWidth = erasing ? 18 : 2.6;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const end = () => { drawing = false; };
+
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    canvas.addEventListener("touchend", end);
+
+    const pen = $("#padPen", view), er = $("#padErase", view), cl = $("#padClear", view);
+    if (pen) pen.addEventListener("click", () => { erasing = false; pen.style.color = "#c4b5fd"; er.style.color = ""; });
+    if (er) er.addEventListener("click", () => { erasing = true; er.style.color = "#fda4af"; pen.style.color = ""; });
+    if (cl) cl.addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); });
+  }
+
+  function shuffleQuestion(q) {
+    if (q.type === "num" || !q.o || !q.o.length) return Object.assign({}, q);
+    const order = shuffle(q.o.map((_, i) => i));
+    return Object.assign({}, q, {
+      o: order.map((i) => q.o[i]),
+      a: order.indexOf(q.a)
+    });
+  }
+
   /* ---------- state ---------- */
   const defaultProfile = (name) => ({
     name,
     xp: 0,
     answered: {},     // qid -> { tries, correct }
     sessions: [],     // { mode, total, correct, xp, at, subjects }
-    days: {}          // "YYYY-MM-DD" -> questions answered that day
+    days: {},         // "YYYY-MM-DD" -> questions answered that day
+    mistakes: []      // array of qid numbers missed in solo or battle
   });
 
   let state = {
@@ -62,7 +249,8 @@
     count: 10,
     smart: false,
     timed: true,
-    pyqOnly: false
+    pyqOnly: false,
+    chapter: "all"
   };
 
   function load() {
@@ -141,6 +329,7 @@
     practice: "Practice",
     test: "Mock test",
     leaderboard: "Leaderboard",
+    mistakes: "Mistake notebook",
     progress: "My progress",
     bank: "Question bank",
     battle: "Battle"
@@ -174,7 +363,15 @@
     }
     html += `<span class="chip violet">⚡ ${p.xp} XP · ${esc(lv.name)}</span>`;
     html += `<span class="chip ${st.accuracy >= 0.7 ? "good" : ""}">🎯 ${st.attempted ? Math.round(st.accuracy * 100) + "%" : "—"}</span>`;
+    html += `<button class="sound-btn" id="soundToggle" title="${soundOn ? "Mute sounds" : "Enable sounds"}">${soundOn ? "🔊" : "🔇"}</button>`;
     $("#topStats").innerHTML = html;
+    const sb = $("#soundToggle");
+    if (sb) sb.addEventListener("click", () => {
+      soundOn = !soundOn;
+      store.set("jee_arena_sound", soundOn ? "1" : "0");
+      if (soundOn) sfx.click();
+      renderChrome();
+    });
     renderProfileBox();
   }
 
@@ -216,8 +413,8 @@
      VIEW: PRACTICE / TEST SETUP
      ============================================================ */
   function filteredPool() {
-    let pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (!setup.pyqOnly || q.pyq));
-    if (!pool.length && setup.pyqOnly) pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl));
+    let pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (!setup.pyqOnly || q.pyq) && (setup.chapter === "all" || q.c === setup.chapter));
+    if (!pool.length && setup.pyqOnly) pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (setup.chapter === "all" || q.c === setup.chapter));
     if (setup.smart) {
       // prioritise questions this player got wrong before, then unattempted
       const mine = me().answered;
@@ -235,9 +432,9 @@
   }
 
   function availableCount() {
-    let n = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (!setup.pyqOnly || q.pyq)).length;
+    let n = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (!setup.pyqOnly || q.pyq) && (setup.chapter === "all" || q.c === setup.chapter)).length;
     if (!n && setup.pyqOnly) {
-      n = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl)).length;
+      n = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (setup.chapter === "all" || q.c === setup.chapter)).length;
     }
     return n;
   }
@@ -269,6 +466,14 @@
         </div>
 
         <div class="field">
+          <div class="field-label">Chapter focus</div>
+          <select id="chapSelect">
+            <option value="all" ${setup.chapter === "all" ? "selected" : ""}>All chapters (${allChapters(setup.subjects).length})</option>
+            ${allChapters(setup.subjects).map((c) => `<option value="${esc(c)}" ${setup.chapter === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="field">
           <div class="field-label">Difficulty</div>
           <div class="pill-row" id="lvlPills">${levelPills}</div>
         </div>
@@ -290,7 +495,7 @@
         <div class="field">
           <div class="field-label">Timer</div>
           <div class="pill-row" id="timePills">
-            <button class="pill ${setup.timed ? "on" : ""}" data-timed="1">On — ${Math.round(n * 1.5)} min</button>
+            <button class="pill ${setup.timed ? "on" : ""}" data-timed="1">On — ${Math.max(1, Math.round(calcMockLimitSec(n) / 60))} min (wise JEE pace)</button>
             <button class="pill ${!setup.timed ? "on" : ""}" data-timed="0">No timer</button>
           </div>
         </div>` : `
@@ -330,8 +535,11 @@
       const s = b.dataset.subject;
       const i = setup.subjects.indexOf(s);
       if (i >= 0) setup.subjects.splice(i, 1); else setup.subjects.push(s);
+      setup.chapter = "all";
       save(); rerender();
     });
+    const cs = $("#chapSelect", view);
+    if (cs) cs.addEventListener("change", () => { setup.chapter = cs.value; save(); rerender(); });
     $("#lvlPills", view).addEventListener("click", (e) => {
       const b = e.target.closest("[data-level]"); if (!b) return;
       const l = +b.dataset.level;
@@ -364,11 +572,20 @@
   /* ============================================================
      QUIZ ENGINE
      ============================================================ */
+  function calcMockLimitSec(n, items) {
+    if (items && items.length) {
+      return items.reduce((acc, it) => acc + (LEVEL_TIME_SEC[it.q.lvl] || 90), 0);
+    }
+    const lvls = setup.levels.length ? setup.levels : [1, 2, 3];
+    const avgSec = lvls.reduce((a, l) => a + (LEVEL_TIME_SEC[l] || 90), 0) / lvls.length;
+    return Math.round(n * avgSec);
+  }
+
   function startQuiz(mode) {
     const pool = filteredPool();
     const n = Math.min(setup.count, pool.length);
     if (!n) return;
-    const items = pool.slice(0, n).map((q) => ({ q, selected: null, checked: false, correct: null }));
+    const items = pool.slice(0, n).map((q) => ({ q: shuffleQuestion(q), selected: null, checked: false, correct: null, flagged: false, hintUsed: false }));
     quiz = {
       mode,
       items,
@@ -377,8 +594,8 @@
       bestStreak: 0,
       xpEarned: 0,
       startedAt: Date.now(),
-      limitSec: mode === "test" && setup.timed ? Math.round(n * 90) : 0,
-      remaining: mode === "test" && setup.timed ? Math.round(n * 90) : 0,
+      limitSec: mode === "test" && setup.timed ? calcMockLimitSec(n, items) : 0,
+      remaining: mode === "test" && setup.timed ? calcMockLimitSec(n, items) : 0,
       timerId: null,
       done: false
     };
@@ -402,7 +619,19 @@
     p.answered[q.id] = a;
     const day = todayKey();
     p.days[day] = (p.days[day] || 0) + 1;
+    p.mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
+    if (!ok) {
+      if (!p.mistakes.includes(q.id)) p.mistakes.unshift(q.id);
+    } else {
+      p.mistakes = p.mistakes.filter((id) => id !== q.id);
+    }
     save();
+  }
+
+  function isAnswerCorrect(q, sel) {
+    if (sel === null || sel === undefined || sel === "") return false;
+    if (q.type === "num") return Number.isFinite(Number(sel)) && Math.abs(Number(sel) - Number(q.ans)) <= 0.05;
+    return sel === q.a;
   }
 
   function pickOption(i) {
@@ -412,14 +641,17 @@
     it.selected = i;
     if (quiz.mode === "practice") {
       it.checked = true;
-      it.correct = i === it.q.a;
+      it.correct = isAnswerCorrect(it.q, i);
       if (it.correct) {
+        sfx.correct();
         quiz.streak++;
         quiz.bestStreak = Math.max(quiz.bestStreak, quiz.streak);
         const bonus = quiz.streak >= 3 ? 5 : 0;
-        quiz.xpEarned += 10 + bonus;
-        me().xp += 10 + bonus;
+        const gained = Math.max(5, 10 + bonus - (it.hintUsed ? 3 : 0));
+        quiz.xpEarned += gained;
+        me().xp += gained;
       } else {
+        sfx.wrong();
         quiz.streak = 0;
       }
       recordAnswer(it.q, it.correct);
@@ -455,7 +687,7 @@
     quiz.done = true;
     quiz.items.forEach((it) => {
       it.checked = true;
-      it.correct = it.selected !== null && it.selected === it.q.a;
+      it.correct = isAnswerCorrect(it.q, it.selected);
       if (it.selected !== null) recordAnswer(it.q, it.correct);
     });
     quiz.xpEarned = quiz.items.filter((i) => i.correct).length * 15;
@@ -490,6 +722,10 @@
     p.sessions = p.sessions.slice(0, 40);
     save();
     quiz.results = true;
+    if (quiz.items.length && (correct / quiz.items.length) >= 0.8) {
+      sfx.win();
+      setTimeout(launchConfetti, 120);
+    }
     render();
   }
 
@@ -503,7 +739,15 @@
     const meta = SUBJECT_META[q.s];
     const letters = ["A", "B", "C", "D"];
 
-    const opts = q.o.map((text, i) => {
+    const isNum = q.type === "num";
+    const opts = isNum ? `
+      <div class="num-box">
+        <input id="numInput" type="number" step="any" class="num-input ${it.checked ? (it.correct ? "correct" : "wrong") : ""}"
+          placeholder="Type numerical answer…" value="${it.selected !== null ? esc(it.selected) : ""}" ${it.checked ? "disabled" : ""} />
+        ${!it.checked ? `<button class="btn primary" id="numSubmit">${quiz.mode === "practice" ? "Check" : "Save"}</button>` : ""}
+      </div>
+      ${it.checked ? `<p class="small muted" style="margin:8px 0 0">Correct answer: <b style="color:#6ee7b7">${esc(q.ans)}</b></p>` : ""}`
+    : q.o.map((text, i) => {
       let cls = "opt";
       if (it.checked) {
         cls += " locked";
@@ -523,7 +767,10 @@
     const isLast = quiz.idx === total - 1;
     let footLeft = "";
     if (quiz.mode === "test") {
-      footLeft = `<button class="btn ghost sm" id="prevBtn" ${quiz.idx === 0 ? "disabled" : ""}>← Previous</button>`;
+      footLeft = `<div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" id="prevBtn" ${quiz.idx === 0 ? "disabled" : ""}>← Previous</button>
+        <button class="btn ghost sm" id="flagBtn" style="${it.flagged ? "border-color:rgba(251,191,36,.65);color:#fde68a" : ""}">${it.flagged ? "⚑ Flagged" : "⚐ Flag"}</button>
+      </div>`;
     }
     let footRight = "";
     if (quiz.mode === "practice") {
@@ -546,7 +793,9 @@
           ${quiz.mode === "practice" && quiz.streak >= 2 ? `<span class="chip gold">🔥 ${quiz.streak} in a row</span>` : ""}
         </div>
         <div class="quiz-meta">
-          <button class="btn ghost sm" id="quitBtn">✕ End session</button>
+          ${quiz.mode === "practice" && !it.checked && !it.hintUsed ? `<button class="btn ghost sm" id="hintBtn">💡 Hint (-3 XP)</button>` : ""}
+          <button class="btn ghost sm" id="padToggleBtn">${padOpen ? "✕ Hide pad" : "✏ Rough pad"}</button>
+          <button class="btn ghost sm" id="quitBtn">✕ End</button>
         </div>
       </div>
 
@@ -555,7 +804,9 @@
       <div class="card">
         <p class="q-text">${esc(q.q)}</p>
         <div class="opts" id="opts">${opts}</div>
+        ${it.hintUsed && !it.checked ? `<div class="hint-box"><b>💡 Hint</b>${esc(getHintFor(q))}</div>` : ""}
         ${explain}
+        ${renderScratchpadHTML()}
         <div class="quiz-foot">
           <div>${footLeft}</div>
           <div style="display:flex;gap:10px;align-items:center">
@@ -566,7 +817,7 @@
       </div>
 
       ${quiz.mode === "test" ? `<div class="card"><div class="card-title">Answer sheet <small>${quiz.items.filter(i => i.selected !== null).length} of ${total} answered</small></div>
-        <div class="pill-row" id="sheet">${quiz.items.map((x, i) => `<button class="pill ${i === quiz.idx ? "on" : ""}" data-jump="${i}" style="min-width:40px">${i + 1}${x.selected !== null ? " •" : ""}</button>`).join("")}</div>
+        <div class="pill-row" id="sheet">${quiz.items.map((x, i) => `<button class="pill ${i === quiz.idx ? "on" : ""} ${x.flagged ? "flagged" : ""}" data-jump="${i}" style="min-width:40px">${i + 1}${x.selected !== null ? " •" : ""}${x.flagged ? " ⚑" : ""}</button>`).join("")}</div>
       </div>` : ""}
     `;
   }
@@ -577,10 +828,32 @@
       const b = e.target.closest("[data-opt]"); if (!b) return;
       pickOption(+b.dataset.opt);
     });
+    const numSub = $("#numSubmit", view);
+    const numInp = $("#numInput", view);
+    if (numSub && numInp) {
+      const submitNum = () => {
+        const val = numInp.value.trim();
+        if (val === "" || !Number.isFinite(Number(val))) { toast("Enter a valid number", "bad"); return; }
+        pickOption(Number(val));
+      };
+      numSub.addEventListener("click", submitNum);
+      numInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); submitNum(); } });
+    }
+    const hb = $("#hintBtn", view);
+    if (hb) hb.addEventListener("click", () => { quiz.items[quiz.idx].hintUsed = true; sfx.click(); render(); });
+    const ptb = $("#padToggleBtn", view);
+    if (ptb) ptb.addEventListener("click", () => { padOpen = !padOpen; render(); });
+    wireScratchpad(view);
     const next = $("#nextBtn", view);
     if (next) next.addEventListener("click", nextQuestion);
     const prev = $("#prevBtn", view);
     if (prev) prev.addEventListener("click", prevQuestion);
+    const flag = $("#flagBtn", view);
+    if (flag) flag.addEventListener("click", () => {
+      quiz.items[quiz.idx].flagged = !quiz.items[quiz.idx].flagged;
+      sfx.click();
+      render();
+    });
     const submit = $("#submitBtn", view);
     if (submit) submit.addEventListener("click", () => {
       const unanswered = quiz.items.filter((i) => i.selected === null).length;
@@ -632,10 +905,11 @@
     const wrongItems = quiz.items.filter((i) => !i.correct);
     const review = wrongItems.length ? wrongItems.map((it) => {
       const q = it.q;
-      const yours = it.selected === null ? `<span class="no">skipped</span>` : `<span class="no">${esc(q.o[it.selected])}</span>`;
+      const yours = it.selected === null ? `<span class="no">skipped</span>` : `<span class="no">${esc(q.type === "num" ? it.selected : q.o[it.selected])}</span>`;
+      const rightTxt = q.type === "num" ? q.ans : q.o[q.a];
       return `<div class="review-item">
         <p class="rq"><span class="dot ${q.s}" style="display:inline-block;margin:0 8px 0 0"></span>${esc(q.q)}</p>
-        <p class="ra">Your answer: ${yours} &nbsp;·&nbsp; Correct: <b class="ok">${esc(q.o[q.a])}</b></p>
+        <p class="ra">Your answer: ${yours} &nbsp;·&nbsp; Correct: <b class="ok">${esc(rightTxt)}</b></p>
         <p class="ra" style="margin-top:7px">${esc(q.e)}</p>
       </div>`;
     }).join("") : `<p class="small muted" style="margin:0">Nothing to review — every answer was correct. 🔥</p>`;
@@ -666,6 +940,7 @@
         </div>
 
         <div class="stat-grid">
+          ${quiz.mode === "test" ? `<div class="stat"><b style="color:#fde68a">${correct * 4 - wrong} / ${total * 4}</b><span>JEE Score (+4/-1)</span></div>` : ""}
           <div class="stat"><b style="color:#6ee7b7">${correct}</b><span>Correct</span></div>
           <div class="stat"><b style="color:#fda4af">${wrong}</b><span>Wrong</span></div>
           <div class="stat"><b>${skipped}</b><span>Skipped</span></div>
@@ -691,7 +966,7 @@
     const retry = $("#retryWrongBtn", view);
     if (retry) retry.addEventListener("click", () => {
       const wrong = quiz.items.filter((i) => !i.correct).map((i) => i.q);
-      const items = shuffle(wrong).map((q) => ({ q, selected: null, checked: false, correct: null }));
+      const items = shuffle(wrong).map((q) => ({ q: shuffleQuestion(q), selected: null, checked: false, correct: null, flagged: false }));
       quiz = {
         mode: "practice", items, idx: 0, streak: 0, bestStreak: 0, xpEarned: 0,
         startedAt: Date.now(), limitSec: 0, remaining: 0, timerId: null, done: false
@@ -766,6 +1041,77 @@
           Switch players with <b>⇄</b> in the sidebar so both of you are on the same browser — or open this page on two devices and swap the totals manually if you like.
         </p>
       </div>`;
+  }
+
+
+  /* ============================================================
+     VIEW: AUTO MISTAKE NOTEBOOK
+     ============================================================ */
+  function renderMistakes() {
+    const p = me();
+    p.mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
+    const list = p.mistakes.map((id) => QUESTIONS[id]).filter(Boolean);
+    const rows = list.map((q) => `
+      <details class="bank-q">
+        <summary>
+          <span class="dot ${q.s}"></span>
+          <span style="flex:1">${esc(q.q)}</span>
+          <span class="chip" style="font-size:10.5px;padding:2px 8px">${esc(q.c)}</span>
+        </summary>
+        <div class="body">
+          ${q.type === "num"
+            ? `<div class="small" style="color:#a7f3d0;font-weight:600;margin-bottom:10px">Correct Answer: ${esc(q.ans)} ✓</div>`
+            : `<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+                ${q.o.map((o, i) => `<div class="small" style="${i === q.a ? "color:#a7f3d0;font-weight:600" : "color:var(--muted)"}">
+                  ${String.fromCharCode(65 + i)}. ${esc(o)} ${i === q.a ? "✓" : ""}
+                </div>`).join("")}
+              </div>`}
+          <div class="explain" style="margin:0"><b>Explanation</b>${esc(q.e)}</div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end">
+            <button class="btn sm ghost" data-clear-mistake="${q.id}">✓ Mark Mastered</button>
+          </div>
+        </div>
+      </details>`).join("");
+
+    return `
+      <div class="card">
+        <div class="card-title">📕 Auto Mistake Notebook <small>${list.length} question${list.length === 1 ? "" : "s"} saved automatically</small></div>
+        <p class="small muted" style="margin:0 0 16px">Every question you miss in Practice, Mock Tests, or 1v1 Battles lands here automatically. Get it right once to clear it.</p>
+        <div class="btn-row">
+          <button class="btn primary" id="drillMistakes" ${list.length ? "" : "disabled"}>🎯 Practice all ${list.length} mistakes</button>
+          ${list.length ? `<button class="btn ghost sm" id="clearAllMistakes">Clear notebook</button>` : ""}
+        </div>
+      </div>
+      <div class="bank-list" id="mistakeList">${rows || `<div class="empty"><div class="big">✨</div>No mistakes saved yet — your notebook is spotless!</div>`}</div>`;
+  }
+
+  function wireMistakes(view) {
+    const drill = $("#drillMistakes", view);
+    if (drill) drill.addEventListener("click", () => {
+      const p = me();
+      const qs = (p.mistakes || []).map((id) => QUESTIONS[id]).filter(Boolean);
+      if (!qs.length) return;
+      state.view = "practice";
+      quiz = {
+        mode: "practice",
+        items: shuffle(qs).slice(0, 30).map((q) => ({ q: shuffleQuestion(q), selected: null, checked: false, correct: null, flagged: false, hintUsed: false })),
+        idx: 0, streak: 0, bestStreak: 0, xpEarned: 0,
+        startedAt: Date.now(), limitSec: 0, remaining: 0, timerId: null, done: false
+      };
+      render();
+    });
+    const clearAll = $("#clearAllMistakes", view);
+    if (clearAll) clearAll.addEventListener("click", () => {
+      if (!confirm("Clear all saved mistakes?")) return;
+      me().mistakes = []; save(); render(); toast("Mistake notebook cleared");
+    });
+    const ml = $("#mistakeList", view);
+    if (ml) ml.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-clear-mistake]"); if (!b) return;
+      const id = +b.dataset.clearMistake;
+      me().mistakes = (me().mistakes || []).filter((x) => x !== id);
+      save(); render(); toast("Marked mastered!", "good");
+    });
   }
 
   /* ============================================================
@@ -849,70 +1195,82 @@
   /* ============================================================
      VIEW: QUESTION BANK
      ============================================================ */
-  let bankFilter = { subject: "all", search: "", pyq: false };
+  let bankFilter = { subject: "all", level: 0, search: "", pyq: false, limit: 50 };
 
   function renderBank() {
+    const qLower = bankFilter.search.trim().toLowerCase();
     const list = QUESTIONS.filter((q) => {
       if (bankFilter.subject !== "all" && q.s !== bankFilter.subject) return false;
+      if (bankFilter.level && q.lvl !== bankFilter.level) return false;
       if (bankFilter.pyq && !q.pyq) return false;
-      if (bankFilter.search) {
-        const t = (q.q + " " + q.c).toLowerCase();
-        if (!t.includes(bankFilter.search.toLowerCase())) return false;
-      }
+      if (qLower && !(q.q + " " + q.c).toLowerCase().includes(qLower)) return false;
       return true;
     });
 
+    const visible = list.slice(0, bankFilter.limit);
     const pills = ["all"].concat(SUBJECTS).map((s) => `<button class="pill ${bankFilter.subject === s ? "on" : ""}" data-bsub="${s}">${s === "all" ? "All subjects" : SUBJECT_META[s].icon + " " + s}</button>`).join("")
       + `<button class="pill ${bankFilter.pyq ? "on gold" : ""}" id="bankPyq">PYQ only</button>`;
+    const lvlPills = [0, 1, 2, 3].map((l) => `<button class="pill ${bankFilter.level === l ? "on" : ""}" data-blvl="${l}">${l === 0 ? "All levels" : LEVEL_LABELS[l]}</button>`).join("");
 
-    const chapters = {};
-    list.forEach((q) => { chapters[q.s] = chapters[q.s] || new Set(); chapters[q.s].add(q.c); });
-    const summary = Object.keys(chapters).map((s) => `${s}: ${chapters[s].size} chapters`).join(" · ");
-
-    const rows = list.map((q) => `
+    const rows = visible.map((q) => `
       <details class="bank-q">
         <summary>
           <span class="dot ${q.s}"></span>
           <span style="flex:1">${esc(q.q)}</span>
-          ${q.pyq ? `<span class="chip gold" style="font-size:9.5px;padding:1px 7px">PYQ${q.yr ? " " + esc(q.yr) : ""}</span>` : ""}
+          ${q.pyq ? `<span class="chip gold" style="font-size:9.5px;padding:1px 7px">PYQ${q.yr && q.yr !== "PYQ Pattern" ? " " + esc(q.yr) : ""}</span>` : ""}
           <span class="chip" style="font-size:10.5px;padding:2px 8px">${q.lvl === 1 ? "W" : q.lvl === 2 ? "M" : "A"}</span>
         </summary>
         <div class="body">
-          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
-            ${q.o.map((o, i) => `<div class="small" style="${i === q.a ? "color:#a7f3d0;font-weight:600" : "color:var(--muted)"}">
-              ${String.fromCharCode(65 + i)}. ${esc(o)} ${i === q.a ? "✓" : ""}
-            </div>`).join("")}
-          </div>
+          ${q.type === "num"
+            ? `<div class="small" style="color:#a7f3d0;font-weight:600;margin-bottom:12px">Correct Answer: ${esc(q.ans)} ✓</div>`
+            : `<div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+                ${(q.o || []).map((o, i) => `<div class="small" style="${i === q.a ? "color:#a7f3d0;font-weight:600" : "color:var(--muted)"}">
+                  ${String.fromCharCode(65 + i)}. ${esc(o)} ${i === q.a ? "✓" : ""}
+                </div>`).join("")}
+              </div>`}
           <div class="explain" style="margin:0"><b>Explanation</b>${esc(q.e)}</div>
           <div class="small muted" style="margin-top:10px">${esc(q.s)} · ${esc(q.c)} · ${LEVEL_LABELS[q.lvl]}</div>
         </div>
       </details>`).join("");
 
+    const moreBtn = list.length > visible.length
+      ? `<div style="text-align:center;margin-top:16px"><button class="btn" id="bankMore">Load 50 more (${(list.length - visible.length).toLocaleString()} remaining)</button></div>`
+      : "";
+
     return `
       <div class="card">
-        <div class="card-title">📚 Browse all ${QUESTIONS.length} questions <small>tap a question to reveal the answer</small></div>
-        <div class="pill-row" id="bankPills" style="margin-bottom:12px">${pills}</div>
+        <div class="card-title">📚 Browse all ${QUESTIONS.length.toLocaleString()} questions <small>tap a question to reveal the answer</small></div>
+        <div class="pill-row" id="bankPills" style="margin-bottom:8px">${pills}</div>
+        <div class="pill-row" id="bankLvlPills" style="margin-bottom:12px">${lvlPills}</div>
         <input id="bankSearch" placeholder="Search questions or chapters…" value="${esc(bankFilter.search)}"
           style="width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;outline:none" />
-        <p class="small muted" style="margin:12px 0 0">${list.length} shown · ${summary} · W = warm-up, M = main level, A = advanced</p>
-        <p class="small muted" style="margin:6px 0 0">Answers and explanations are revealed when you tap a question.</p>
+        <p class="small muted" style="margin:12px 0 0">Showing ${visible.length.toLocaleString()} of ${list.length.toLocaleString()} matching questions · W = Warm-up, M = JEE Main, A = JEE Advanced</p>
       </div>
-      <div class="bank-list">${rows || `<div class="empty"><div class="big">🔍</div>No questions match that search.</div>`}</div>`;
+      <div class="bank-list">${rows || `<div class="empty"><div class="big">🔍</div>No questions match that search.</div>`}</div>
+      ${moreBtn}`;
   }
 
   function wireBank(view) {
     const bp = $("#bankPyq", view);
-    if (bp) bp.addEventListener("click", () => { bankFilter.pyq = !bankFilter.pyq; render(); });
+    if (bp) bp.addEventListener("click", () => { bankFilter.pyq = !bankFilter.pyq; bankFilter.limit = 50; render(); });
     const pills = $("#bankPills", view);
     if (pills) pills.addEventListener("click", (e) => {
       const b = e.target.closest("[data-bsub]"); if (!b) return;
-      bankFilter.subject = b.dataset.bsub;
+      bankFilter.subject = b.dataset.bsub; bankFilter.limit = 50;
       render();
     });
+    const lp = $("#bankLvlPills", view);
+    if (lp) lp.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-blvl]"); if (!b) return;
+      bankFilter.level = +b.dataset.blvl; bankFilter.limit = 50;
+      render();
+    });
+    const more = $("#bankMore", view);
+    if (more) more.addEventListener("click", () => { bankFilter.limit += 50; render(); });
     const search = $("#bankSearch", view);
     if (search) {
       search.addEventListener("input", () => {
-        bankFilter.search = search.value;
+        bankFilter.search = search.value; bankFilter.limit = 50;
         const pos = search.selectionStart;
         render();
         const s2 = $("#bankSearch");
@@ -1013,9 +1371,26 @@
       if (!battle) return;
       try {
         const st = JSON.parse(ev.data);
+        const prevState = battle.st ? battle.st.state : null;
         battle.st = st;
         battle.skew = st.serverNow - Date.now();
         if (st.state !== "question") battle.chosen = null;
+        if (st.state === "reveal" && prevState !== "reveal" && st.roundResult && st.roundResult.per) {
+          const myR = st.roundResult.per[st.you.id];
+          if (myR && myR.correct) sfx.correct();
+          else if (myR) {
+            sfx.wrong();
+            if (typeof st.roundResult.qid === "number") {
+              const p = me();
+              p.mistakes = Array.isArray(p.mistakes) ? p.mistakes : [];
+              if (!p.mistakes.includes(st.roundResult.qid)) { p.mistakes.unshift(st.roundResult.qid); save(); }
+            }
+          }
+        }
+        if (st.state === "finished" && prevState !== "finished" && st.winner && st.winner.ids.includes(st.you.id)) {
+          sfx.win();
+          setTimeout(launchConfetti, 150);
+        }
         render();
       } catch (e) {}
     };
@@ -1082,18 +1457,29 @@ node server.js
                 <option value="15">15</option><option value="20">20</option>
               </select>
             </label>
-            <label class="mini-field">Seconds / question
+            <label class="mini-field">Timer / question
               <select id="bTimer">
-                <option value="15">15 s</option><option value="25" selected>25 s</option>
-                <option value="45">45 s</option><option value="60">60 s</option>
+                <option value="0" selected>Auto (45s / 90s / 150s)</option>
+                <option value="45">45 s (Fast)</option>
+                <option value="60">60 s</option>
+                <option value="90">90 s (JEE Main)</option>
+                <option value="120">120 s</option>
+                <option value="180">180 s (Advanced)</option>
               </select>
             </label>
             <label class="mini-field">Difficulty
               <select id="bLevels">
-                <option value="all" selected>All levels</option>
+                <option value="all" selected>Balanced JEE (All levels)</option>
+                <option value="1">Warm-up only (45s)</option>
+                <option value="2">JEE Main only (90s)</option>
                 <option value="2,3">Main + Advanced</option>
-                <option value="3">Advanced only</option>
-                <option value="1">Warm-up only</option>
+                <option value="3">JEE Advanced only (150s)</option>
+              </select>
+            </label>
+            <label class="mini-field">Chapter
+              <select id="bChapter">
+                <option value="all" selected>All chapters</option>
+                ${allChapters().map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
               </select>
             </label>
           </div>
@@ -1157,6 +1543,7 @@ node server.js
         levels: levelsRaw === "all" ? [1, 2, 3] : levelsRaw.split(",").map(Number),
         count: Number($("#bCount", view).value),
         timer: Number($("#bTimer", view).value),
+        chapter: $("#bChapter", view) ? $("#bChapter", view).value : "all",
         pyqOnly
       });
     });
@@ -1222,9 +1609,10 @@ node server.js
         <div class="card-title">Battle rules ${isHost ? "" : `<small>only the host can change these</small>`}</div>
         <div class="pill-row">
           <span class="chip">${s.count} questions</span>
-          <span class="chip">${s.timer} s per question</span>
+          <span class="chip">${s.timer === 0 ? "Auto timer (45/90/150s)" : s.timer + " s per question"}</span>
           <span class="chip">${s.levels.map((l) => LEVEL_LABELS[l]).join(" · ")}</span>
           <span class="chip">${s.subjects.join(" · ")}</span>
+          ${s.chapter && s.chapter !== "all" ? `<span class="chip cyan">📌 ${esc(s.chapter)}</span>` : ""}
           ${s.pyqOnly ? `<span class="chip gold">PYQ only</span>` : ""}
         </div>
         ${isHost ? `
@@ -1236,9 +1624,18 @@ node server.js
           </div>
         </div>
         <div class="field">
-          <div class="field-label">Seconds per question</div>
+          <div class="field-label">Timer per question</div>
           <div class="pill-row" id="lobbyTimer">
-            ${[15, 25, 45, 60].map((t) => `<button class="pill ${s.timer === t ? "on" : ""}" data-ltimer="${t}">${t} s</button>`).join("")}
+            ${[0, 45, 60, 90, 120, 180].map((t) => `<button class="pill ${s.timer === t ? "on" : ""}" data-ltimer="${t}">${t === 0 ? "Auto" : t + " s"}</button>`).join("")}
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label">Difficulty</div>
+          <div class="pill-row" id="lobbyLevels">
+            ${[["1,2,3","Balanced JEE"],["1","Warm-up"],["2","JEE Main"],["2,3","Main + Adv"],["3","JEE Advanced"]].map(([val, lbl]) => {
+              const cur = s.levels.slice().sort().join(",");
+              return `<button class="pill ${cur === val ? "on" : ""}" data-llevels="${val}">${lbl}</button>`;
+            }).join("")}
           </div>
         </div>
         <div class="field" style="margin-bottom:0">
@@ -1302,6 +1699,8 @@ node server.js
     if (lc) lc.addEventListener("click", (e) => { const b = e.target.closest("[data-lcount]"); if (b) patch({ count: +b.dataset.lcount }); });
     const lt = $("#lobbyTimer", view);
     if (lt) lt.addEventListener("click", (e) => { const b = e.target.closest("[data-ltimer]"); if (b) patch({ timer: +b.dataset.ltimer }); });
+    const ll = $("#lobbyLevels", view);
+    if (ll) ll.addEventListener("click", (e) => { const b = e.target.closest("[data-llevels]"); if (b) patch({ levels: b.dataset.llevels.split(",").map(Number) }); });
     const la = $("#lobbyAll", view);
     if (la) la.addEventListener("click", () => patch({ pyqOnly: false }));
     const lp = $("#lobbyPyq", view);
@@ -1316,7 +1715,7 @@ node server.js
     return `<div class="card" style="text-align:center;padding:38px 20px">
       <div class="countdown-num">${n}</div>
       <h2 style="margin:6px 0 4px">Get ready!</h2>
-      <p class="small muted" style="margin:0">${st.total} questions · ${st.settings.timer} s each · both phones in sync</p>
+      <p class="small muted" style="margin:0">${st.total} questions · ${st.settings.timer === 0 ? "auto timer by difficulty" : st.settings.timer + " s each"} · both phones in sync</p>
       <div class="lobby-players-mini">
         ${st.players.map((p) => `<span class="chip ${p.id === st.you.id ? "violet" : ""}">${esc(p.name)}${p.id === st.you.id ? " (you)" : ""}</span>`).join("")}
       </div>
@@ -1329,14 +1728,22 @@ node server.js
     const q = st.question;
     const meta = SUBJECT_META[q.s];
     const remaining = serverRemaining();
-    const pct = Math.max(0, Math.min(100, (remaining / (st.settings.timer * 1000)) * 100));
+    const totalMs = st.roundDurationMs || (st.settings.timer > 0 ? st.settings.timer * 1000 : 90000);
+    const pct = Math.max(0, Math.min(100, (remaining / totalMs) * 100));
     const letters = ["A", "B", "C", "D"];
     const mine = st.you;
     const other = otherPlayer(st);
     const revealed = st.state === "reveal";
     const rr = st.roundResult;
 
-    const opts = q.o.map((text, i) => {
+    const opts = q.type === "num" ? `
+      <div class="num-box">
+        <input id="bNumInput" type="number" step="any" class="num-input ${revealed && rr ? (rr.per[st.you.id]?.correct ? "correct" : "wrong") : ""}"
+          placeholder="Type numerical answer…" value="${mine.choice !== null ? esc(mine.choice) : ""}" ${mine.answered || revealed ? "disabled" : ""} />
+        ${!(mine.answered || revealed) ? `<button class="btn primary" id="bNumSubmit">Lock Answer</button>` : ""}
+      </div>
+      ${revealed && rr ? `<p class="small muted" style="margin:8px 0 0">Correct answer: <b style="color:#6ee7b7">${esc(rr.correctAns)}</b></p>` : ""}`
+    : q.o.map((text, i) => {
       let cls = "opt";
       if (revealed && rr) {
         cls += " locked";
@@ -1380,14 +1787,14 @@ node server.js
         </div>
         <div class="hud-mid">
           <div class="chip">Q ${st.round + 1} / ${st.total}</div>
-          <div class="hud-timer ${remaining < 6000 ? "low" : ""}">${(remaining / 1000).toFixed(1)}s</div>
+          <div class="hud-timer ${!revealed && remaining < 10000 ? "low" : ""}">${revealed ? "Next " + (remaining / 1000).toFixed(1) + "s" : fmtTime(Math.ceil(remaining / 1000))}</div>
         </div>
         <div class="hud-side right">
           <div class="hud-name">${other ? esc(other.name) : "Waiting…"}</div>
           <div class="hud-score">${oppScore}</div>
         </div>
       </div>
-      <div class="progress-track battle-track"><div class="progress-fill ${remaining < 6000 ? "low" : ""}" id="timerBar" style="width:${pct}%"></div></div>
+      <div class="progress-track battle-track"><div class="progress-fill ${!revealed && remaining < 10000 ? "low" : ""}" id="timerBar" style="width:${pct}%"></div></div>
 
       <div class="card">
         <div class="quiz-meta" style="margin-bottom:14px">
@@ -1399,6 +1806,10 @@ node server.js
         <div class="opts" id="bopts">${opts}</div>
         ${status}
         ${revealBlock}
+        <div style="margin-top:12px;display:flex;justify-content:flex-end">
+          <button class="btn ghost sm" id="bPadToggle">${padOpen ? "✕ Hide rough pad" : "✏ Rough pad"}</button>
+        </div>
+        ${renderScratchpadHTML()}
       </div>`;
   }
 
@@ -1493,6 +1904,21 @@ node server.js
         await api("/api/answer", { code: battle.code, playerId: battle.playerId, token: battle.token, choice });
       } catch (err) { toast(err.message, "bad"); battle.chosen = null; }
     });
+    const bNumSub = $("#bNumSubmit", view), bNumInp = $("#bNumInput", view);
+    if (bNumSub && bNumInp) {
+      const sendNum = async () => {
+        const val = bNumInp.value.trim();
+        if (val === "" || !Number.isFinite(Number(val))) { toast("Enter a valid number", "bad"); return; }
+        try {
+          await api("/api/answer", { code: battle.code, playerId: battle.playerId, token: battle.token, choice: Number(val) });
+        } catch (err) { toast(err.message, "bad"); }
+      };
+      bNumSub.addEventListener("click", sendNum);
+      bNumInp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendNum(); } });
+    }
+    const bpt = $("#bPadToggle", view);
+    if (bpt) bpt.addEventListener("click", () => { padOpen = !padOpen; render(); });
+    wireScratchpad(view);
 
     const rematch = $("#rematchBtn", view);
     if (rematch) rematch.addEventListener("click", async () => {
@@ -1506,16 +1932,18 @@ node server.js
       battleTicker = setInterval(() => {
         if (!battle || !battle.st) return;
         const rem = serverRemaining();
+        const isRev = battle.st.state === "reveal";
+        const durMs = battle.st.roundDurationMs || (battle.st.settings.timer > 0 ? battle.st.settings.timer * 1000 : 90000);
         const bar = $("#timerBar");
         if (bar) {
-          const pct = Math.max(0, Math.min(100, (rem / (battle.st.settings.timer * 1000)) * 100));
+          const pct = Math.max(0, Math.min(100, (rem / durMs) * 100));
           bar.style.width = pct + "%";
-          bar.classList.toggle("low", rem < 6000);
+          bar.classList.toggle("low", !isRev && rem < 10000);
         }
         const timerEl = document.querySelector(".hud-timer");
         if (timerEl) {
-          timerEl.textContent = (rem / 1000).toFixed(1) + "s";
-          timerEl.classList.toggle("low", rem < 6000);
+          timerEl.textContent = isRev ? ("Next " + (rem / 1000).toFixed(1) + "s") : fmtTime(Math.ceil(rem / 1000));
+          timerEl.classList.toggle("low", !isRev && rem < 10000);
         }
         const cd = document.querySelector(".countdown-num");
         if (cd) {
@@ -1579,7 +2007,7 @@ node server.js
            <div class="avatar" style="width:44px;height:44px;font-size:17px;flex:0 0 44px">${esc((pk.host || "?").slice(0, 1).toUpperCase())}</div>
            <div>
              <div style="font-weight:700;font-size:16px">${esc(pk.host)} invited you to a battle</div>
-             <div class="small muted">${pk.settings.count} questions · ${pk.settings.timer} s each${pk.settings.pyqOnly ? " · PYQ only" : ""} · code <b style="font-family:ui-monospace,monospace;letter-spacing:2px">${esc(pk.code)}</b></div>
+             <div class="small muted">${pk.settings.count} questions · ${pk.settings.timer === 0 ? "Auto timer" : pk.settings.timer + " s each"}${pk.settings.pyqOnly ? " · PYQ only" : ""} · code <b style="font-family:ui-monospace,monospace;letter-spacing:2px">${esc(pk.code)}</b></div>
            </div>
          </div>`
       : `<p class="small muted" style="margin:0 0 14px">Battle code <b style="font-family:ui-monospace,monospace;letter-spacing:2px">${esc(battle.joinCode || "")}</b></p>`;
@@ -1634,6 +2062,8 @@ node server.js
       else { view.innerHTML = renderSetup(state.view); wireSetup(view, state.view); }
     } else if (state.view === "leaderboard") {
       view.innerHTML = renderLeaderboard();
+    } else if (state.view === "mistakes") {
+      view.innerHTML = renderMistakes(); wireMistakes(view);
     } else if (state.view === "progress") {
       view.innerHTML = renderProgress();
     } else if (state.view === "bank") {
@@ -1669,6 +2099,20 @@ node server.js
     } else if (e.key === "ArrowLeft" && quiz.mode === "test") prevQuestion();
     else if (e.key === "ArrowRight" && quiz.mode === "test") nextQuestion();
   });
+
+
+  /* ---------- motivation modal wiring ---------- */
+  const motBtn = $("#motivateBtn");
+  const motOv = $("#motOverlay");
+  if (motBtn) motBtn.addEventListener("click", () => { motIdx = Math.floor(Math.random() * MOTIVATION_LINES.length); openMotivation(); });
+  if ($("#motNext")) $("#motNext").addEventListener("click", () => { motIdx = (motIdx + 1) % MOTIVATION_LINES.length; openMotivation(); });
+  if ($("#motClose")) $("#motClose").addEventListener("click", () => { if (motOv) motOv.classList.remove("open"); });
+  if (motOv) motOv.addEventListener("click", (e) => { if (e.target === motOv) motOv.classList.remove("open"); });
+  if ($("#motCopy")) $("#motCopy").addEventListener("click", async () => {
+    const txt = $("#motQuote").textContent;
+    try { await navigator.clipboard.writeText(txt); toast("Quote copied!", "good"); } catch (e) {}
+  });
+
 
   /* ---------- boot ---------- */
   load();

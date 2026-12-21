@@ -16,8 +16,8 @@ const PORT = process.env.PORT || 3000;
 const HOST = "0.0.0.0";
 const ROOT = __dirname;
 
-const ROUND_MS = 25000;        // time to answer one question
-const REVEAL_MS = 4500;        // how long the answer screen stays
+const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 }; // Wise JEE timer by difficulty
+const REVEAL_MS = 5000;        // how long the answer + explanation screen stays
 const COUNTDOWN_MS = 3200;     // 3-2-1 before the first question
 const ROOM_TTL_MS = 2 * 3600 * 1000;
 const ROOM_IDLE_MS = 45 * 60 * 1000;
@@ -56,6 +56,7 @@ function newRoom(hostName, settings) {
     history: [],                           // resolved rounds
     endsAt: null,
     roundStartedAt: null,
+    roundDurationMs: 0,
     timers: []
   };
   addPlayer(room, hostName, hostId);
@@ -71,11 +72,13 @@ function sanitizeSettings(s) {
   const levels = Array.isArray(s.levels) && s.levels.length
     ? s.levels.map(Number).filter((x) => [1, 2, 3].includes(x))
     : [1, 2, 3];
-  const count = Math.max(3, Math.min(20, Number(s.count) || 10));
-  const timer = Math.max(10, Math.min(90, Number(s.timer) || ROUND_MS / 1000));
+  const count = Math.max(3, Math.min(30, Number(s.count) || 10));
+  const rawTimer = s.timer === 0 || s.timer === "0" ? 0 : Number(s.timer);
+  const timer = rawTimer === 0 ? 0 : Math.max(15, Math.min(300, rawTimer || 0));
   const pyqOnly = !!s.pyqOnly;
+  const chapter = typeof s.chapter === "string" && s.chapter.trim() ? s.chapter.trim().slice(0, 60) : "all";
   return { subjects: subjects.length ? subjects : ["Physics", "Chemistry", "Maths"],
-           levels: levels.length ? levels : [1, 2, 3], count, timer, pyqOnly };
+           levels: levels.length ? levels : [1, 2, 3], count, timer, pyqOnly, chapter };
 }
 
 function addPlayer(room, name, existingId) {
@@ -100,18 +103,51 @@ function getRoom(code) {
 function pickQuestions(room) {
   const s = room.settings;
   let pool = QUESTIONS.filter((q) =>
-    s.subjects.includes(q.s) && s.levels.includes(q.lvl) && (!s.pyqOnly || q.pyq));
+    s.subjects.includes(q.s) && s.levels.includes(q.lvl) &&
+    (!s.pyqOnly || q.pyq) &&
+    (s.chapter === "all" || q.c === s.chapter));
+  if (pool.length < s.count && s.chapter !== "all") {
+    pool = QUESTIONS.filter((q) => q.c === s.chapter);
+  }
   if (pool.length < s.count) {
-    // relax the pyq filter rather than run an impossible battle
     pool = QUESTIONS.filter((q) => s.subjects.includes(q.s) && s.levels.includes(q.lvl));
   }
   if (pool.length < s.count) {
     pool = QUESTIONS.slice();
   }
-  const picked = shuffle(pool).slice(0, Math.min(s.count, pool.length));
-  return picked.map((q) => ({
-    id: q.id, s: q.s, c: q.c, lvl: q.lvl, q: q.q, o: q.o, a: q.a, e: q.e, pyq: !!q.pyq, yr: q.yr || null
-  }));
+
+  let picked = [];
+  if (s.levels.length === 3 && s.count >= 5) {
+    // Wise JEE balanced mix: ~25% Warm-up, ~55% JEE Main, ~20% JEE Advanced (escalating smoothly)
+    const n1 = Math.max(1, Math.round(s.count * 0.25));
+    const n3 = Math.max(1, Math.round(s.count * 0.20));
+    const n2 = Math.max(1, s.count - n1 - n3);
+    const p1 = shuffle(pool.filter((q) => q.lvl === 1)).slice(0, n1);
+    const p2 = shuffle(pool.filter((q) => q.lvl === 2)).slice(0, n2);
+    const p3 = shuffle(pool.filter((q) => q.lvl === 3)).slice(0, n3);
+    picked = [...p1, ...p2, ...p3];
+    if (picked.length < s.count) {
+      const used = new Set(picked.map((q) => q.id));
+      const extra = shuffle(pool.filter((q) => !used.has(q.id))).slice(0, s.count - picked.length);
+      picked = picked.concat(extra);
+    }
+  } else {
+    picked = shuffle(pool).slice(0, Math.min(s.count, pool.length));
+  }
+
+  return picked.map((q) => {
+    if (q.type === "num") {
+      return {
+        id: q.id, type: "num", s: q.s, c: q.c, lvl: q.lvl, q: q.q, o: [], a: null, ans: q.ans, e: q.e, pyq: !!q.pyq, yr: q.yr || null
+      };
+    }
+    const order = shuffle([0, 1, 2, 3].slice(0, q.o.length));
+    const shuffledOpts = order.map((idx) => q.o[idx]);
+    const newAnswer = order.indexOf(q.a);
+    return {
+      id: q.id, type: "mcq", s: q.s, c: q.c, lvl: q.lvl, q: q.q, o: shuffledOpts, a: newAnswer, ans: null, e: q.e, pyq: !!q.pyq, yr: q.yr || null
+    };
+  });
 }
 
 function shuffle(arr) {
@@ -143,6 +179,7 @@ function viewFor(room, pid) {
     round: room.round,
     total: room.questions.length,
     endsAt: room.endsAt,
+    roundDurationMs: room.roundDurationMs || 0,
     serverNow: Date.now(),
     you: {
       id: pid,
@@ -157,9 +194,9 @@ function viewFor(room, pid) {
 
   if (showQ && q) {
     view.question = {
-      s: q.s, c: q.c, lvl: q.lvl, q: q.q, o: q.o, pyq: q.pyq, yr: q.yr,
-      // never leak the answer while the round is live
+      id: q.id, type: q.type || "mcq", s: q.s, c: q.c, lvl: q.lvl, q: q.q, o: q.o || [], pyq: q.pyq, yr: q.yr,
       a: room.state === "reveal" ? q.a : null,
+      ans: room.state === "reveal" ? q.ans : null,
       e: room.state === "reveal" ? q.e : null
     };
   }
@@ -207,27 +244,32 @@ function startCountdown(room) {
   room.history = [];
   players.forEach((p) => { p.score = 0; });
   room.state = "countdown";
+  room.roundDurationMs = COUNTDOWN_MS;
   room.endsAt = Date.now() + COUNTDOWN_MS;
   broadcast(room);
   later(room, () => startRound(room), COUNTDOWN_MS);
 }
 
 function startRound(room) {
+  clearTimers(room);
   const q = room.questions[room.round];
   if (!q) return finish(room);
   room.answers = {};
   room.roundResult = null;
   room.state = "question";
+  const sec = room.settings.timer > 0 ? room.settings.timer : (LEVEL_TIME_SEC[q.lvl] || 90);
+  room.roundDurationMs = sec * 1000;
   room.roundStartedAt = Date.now();
-  room.endsAt = room.roundStartedAt + room.settings.timer * 1000;
+  room.endsAt = room.roundStartedAt + room.roundDurationMs;
   broadcast(room);
-  later(room, () => endRound(room), room.settings.timer * 1000);
+  later(room, () => endRound(room), room.roundDurationMs);
 }
 
 function endRound(room) {
   if (room.state !== "question") return;
+  clearTimers(room);
   const q = room.questions[room.round];
-  const duration = room.settings.timer * 1000;
+  const duration = room.roundDurationMs || 90000;
   const per = {};
 
   Object.values(room.players).forEach((p) => {
@@ -236,7 +278,9 @@ function endRound(room) {
       per[p.id] = { choice: null, correct: false, points: 0, ms: null };
       return;
     }
-    const correct = a.choice === q.a;
+    const correct = q.type === "num"
+      ? (Number.isFinite(Number(a.choice)) && Math.abs(Number(a.choice) - Number(q.ans)) <= 0.05)
+      : (a.choice === q.a);
     let points = 0;
     if (correct) {
       const remaining = Math.max(0, room.endsAt - a.at);
@@ -247,11 +291,12 @@ function endRound(room) {
     per[p.id] = { choice: a.choice, correct, points, ms: a.ms };
   });
 
-  room.roundResult = { correctIndex: q.a, explanation: q.e, per, round: room.round };
+  room.roundResult = { correctIndex: q.a, correctAns: q.ans, type: q.type || "mcq", qid: q.id, explanation: q.e, per, round: room.round };
   room.history.push({
-    round: room.round, question: { s: q.s, c: q.c, q: q.q, pyq: q.pyq }, correctIndex: q.a, per
+    round: room.round, question: { id: q.id, type: q.type || "mcq", s: q.s, c: q.c, q: q.q, pyq: q.pyq }, correctIndex: q.a, correctAns: q.ans, per
   });
   room.state = "reveal";
+  room.roundDurationMs = REVEAL_MS;
   room.endsAt = Date.now() + REVEAL_MS;
   broadcast(room);
 
@@ -272,8 +317,15 @@ function submitAnswer(room, pid, choice) {
   if (room.state !== "question") return;
   if (!room.players[pid]) return;
   if (room.answers[pid]) return;
-  choice = Number(choice);
-  if (!(choice >= 0 && choice <= 3)) return;
+  const q = room.questions[room.round];
+  if (q && q.type === "num") {
+    const numVal = Number(choice);
+    if (!Number.isFinite(numVal)) return;
+    choice = numVal;
+  } else {
+    choice = Number(choice);
+    if (!(choice >= 0 && choice <= 3)) return;
+  }
   const now = Date.now();
   if (now > room.endsAt) return;
   room.answers[pid] = { choice, ms: now - room.roundStartedAt, at: now };
@@ -281,7 +333,10 @@ function submitAnswer(room, pid, choice) {
 
   const everyone = Object.values(room.players).filter((p) => p.connected);
   const allAnswered = everyone.length >= 2 && everyone.every((p) => room.answers[p.id]);
-  if (allAnswered) later(room, () => endRound(room), 500);
+  if (allAnswered) {
+    clearTimers(room);
+    later(room, () => endRound(room), 500);
+  }
 }
 
 /* ---------------- cleanup ---------------- */

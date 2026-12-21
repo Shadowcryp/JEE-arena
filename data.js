@@ -934,12 +934,597 @@ const QUESTIONS = [
 const SUBJECTS = ["Physics", "Chemistry", "Maths"];
 
 const SUBJECT_META = {
-  Physics:   { color: "#60a₅fa", icon: "⚛", short: "PHY" },
+  Physics:   { color: "#60a5fa", icon: "⚛", short: "PHY" },
   Chemistry: { color: "#34d399", icon: "⌬", short: "CHE" },
   Maths:     { color: "#fbbf24", icon: "∑", short: "MAT" }
 };
 
-const LEVEL_LABELS = { 1: "Warm-up", 2: "Main level", 3: "Advanced" };
+const LEVEL_LABELS = { 1: "Warm-up", 2: "JEE Main", 3: "JEE Advanced" };
+const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
+
+
+/* ============================================================
+   PARAMETRIC JEE PYQ-PATTERN ENGINE (20,000 Deterministic Questions)
+   Runs in <60ms on boot in both Node.js and the browser so both
+   players in a 1v1 battle share identical question IDs & pools.
+   Difficulty tiers:
+     lvl 1 = Warm-up (NCERT / 1-step, ~25%)
+     lvl 2 = JEE Main (NTA 2-step PYQ patterns, ~55%)
+     lvl 3 = JEE Advanced (Multi-concept / tough, ~20%)
+   ============================================================ */
+(function buildParametricJEEBank() {
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const rng = mulberry32(20270518);
+  const rInt = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  const pick = (arr) => arr[Math.floor(rng() * arr.length)];
+  const fmt = (n, dec) => {
+    const d = dec === undefined ? 2 : dec;
+    const v = Number(n.toFixed(d));
+    return Object.is(v, -0) ? "0" : String(v);
+  };
+
+  function makeOpts(correctVal, distractors, unit, dec) {
+    const u = unit ? " " + unit : "";
+    const cStr = fmt(correctVal, dec) + u;
+    const set = new Set([cStr]);
+    const list = [cStr];
+    for (let i = 0; i < distractors.length && list.length < 4; i++) {
+      const val = distractors[i];
+      if (!Number.isFinite(val)) continue;
+      const s = fmt(val, dec) + u;
+      if (!set.has(s)) { set.add(s); list.push(s); }
+    }
+    let bump = 1;
+    while (list.length < 4) {
+      const step = Math.abs(correctVal) >= 10 ? bump * 2 : bump * 0.5;
+      const cand = fmt(correctVal + (bump % 2 ? step : -step), dec) + u;
+      if (!set.has(cand)) { set.add(cand); list.push(cand); }
+      bump++;
+    }
+    // Deterministic shuffle of options so correct index varies
+    const idx = [0, 1, 2, 3];
+    for (let i = 3; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+    }
+    const o = idx.map((k) => list[k]);
+    return { o, a: idx.indexOf(0) };
+  }
+
+  // ---- PHYSICS TEMPLATES ----
+  const PHY_TEMPLATES = [
+    // Level 1 (Warm-up)
+    () => {
+      const u = rInt(2, 40), a = rInt(1, 12), t = rInt(2, 15);
+      const v = u + a * t;
+      const { o, a: ans } = makeOpts(v, [u + a + t, u * t + a, Math.abs(u - a * t), v + a], "m/s", 0);
+      return { s:"Physics", c:"Kinematics", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`A particle starts with initial velocity ${u} m/s and moves with uniform acceleration ${a} m/s². Its velocity after ${t} s is:`,
+        o, a:ans, e:`Using v = u + at = ${u} + (${a})(${t}) = ${v} m/s.` };
+    },
+    () => {
+      const m = rInt(2, 50), v = rInt(2, 30);
+      const ke = 0.5 * m * v * v;
+      const { o, a: ans } = makeOpts(ke, [m * v * v, m * v, 0.25 * m * v * v, ke + m * v], "J", 1);
+      return { s:"Physics", c:"Work, Energy & Power", lvl:1, pyq:false,
+        q:`A body of mass ${m} kg moves with a speed of ${v} m/s. Its kinetic energy is:`,
+        o, a:ans, e:`KE = ½mv² = ½ × ${m} × ${v}² = ${fmt(ke, 1)} J.` };
+    },
+    () => {
+      const r1 = rInt(2, 30), r2 = rInt(2, 30);
+      const req = (r1 * r2) / (r1 + r2);
+      const { o, a: ans } = makeOpts(req, [r1 + r2, (r1 + r2) / 2, Math.abs(r1 - r2) || r1, req * 2], "Ω", 2);
+      return { s:"Physics", c:"Current Electricity", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`Two resistors of ${r1} Ω and ${r2} Ω are connected in parallel. Their equivalent resistance is:`,
+        o, a:ans, e:`R_eq = (R₁R₂)/(R₁ + R₂) = (${r1}×${r2})/(${r1}+${r2}) = ${fmt(req, 2)} Ω.` };
+    },
+    () => {
+      const f = rInt(50, 600), lam = rInt(2, 25) * 0.1;
+      const v = f * lam;
+      const { o, a: ans } = makeOpts(v, [f / lam, v / 2, v * 2, f + lam], "m/s", 1);
+      return { s:"Physics", c:"Waves & Sound", lvl:1, pyq:false,
+        q:`A wave has frequency ${f} Hz and wavelength ${fmt(lam, 1)} m. Its speed of propagation is:`,
+        o, a:ans, e:`v = fλ = ${f} × ${fmt(lam, 1)} = ${fmt(v, 1)} m/s.` };
+    },
+    // Level 2 (JEE Main)
+    () => {
+      const v1 = rInt(2, 12) * 10, v2 = rInt(2, 12) * 10;
+      if (v1 === v2) return null;
+      const avg = (2 * v1 * v2) / (v1 + v2);
+      const { o, a: ans } = makeOpts(avg, [(v1 + v2) / 2, Math.sqrt(v1 * v2), avg * 0.5, (v1 * v2) / (v1 + v2)], "km/h", 2);
+      return { s:"Physics", c:"Kinematics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A car travels the first half of a straight distance at ${v1} km/h and the second half at ${v2} km/h. Its average speed for the entire trip is:`,
+        o, a:ans, e:`For equal distances, v_avg = 2v₁v₂/(v₁ + v₂) = 2(${v1})(${v2})/(${v1}+${v2}) = ${fmt(avg, 2)} km/h.` };
+    },
+    () => {
+      const u = rInt(10, 60), ang = pick([30, 45, 60]);
+      const rad = (ang * Math.PI) / 180;
+      const R = (u * u * Math.sin(2 * rad)) / 10;
+      const { o, a: ans } = makeOpts(R, [(u * u * Math.sin(rad)) / 10, (u * u) / 10, R / 2, R * 2], "m", 1);
+      return { s:"Physics", c:"Kinematics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A projectile is launched at ${u} m/s at an angle of ${ang}° to the horizontal (g = 10 m/s²). Its horizontal range is:`,
+        o, a:ans, e:`R = u² sin(2θ)/g = (${u}² × sin ${2 * ang}°)/10 = ${fmt(R, 1)} m.` };
+    },
+    () => {
+      const m = rInt(2, 25), a = rInt(1, 8), dir = pick(["upward", "downward"]);
+      const T = dir === "upward" ? m * (10 + a) : m * (10 - a);
+      const { o, a: ans } = makeOpts(T, [m * 10, dir === "upward" ? m * (10 - a) : m * (10 + a), m * a, T + 10 * m], "N", 0);
+      return { s:"Physics", c:"Laws of Motion", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A block of mass ${m} kg hangs by a light string inside a lift accelerating ${dir} at ${a} m/s² (g = 10 m/s²). The tension in the string is:`,
+        o, a:ans, e:`T = m(g ${dir === "upward" ? "+" : "−"} a) = ${m}(10 ${dir === "upward" ? "+" : "−"} ${a}) = ${T} N.` };
+    },
+    () => {
+      const a = rInt(1, 6), b = rInt(1, 10), c = rInt(1, 9), t = rInt(1, 5);
+      const acc = 6 * a * t - 2 * b;
+      const { o, a: ans } = makeOpts(acc, [3 * a * t * t - 2 * b * t + c, 6 * a * t + 2 * b, 6 * a * t, acc + b], "m/s²", 0);
+      return { s:"Physics", c:"Kinematics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The position of a particle along the x-axis is given by x(t) = ${a}t³ − ${b}t² + ${c}t (SI units). Its acceleration at t = ${t} s is:`,
+        o, a:ans, e:`v = dx/dt = ${3 * a}t² − ${2 * b}t + ${c}; a = dv/dt = ${6 * a}t − ${2 * b}. At t = ${t} s, a = ${acc} m/s².` };
+    },
+    () => {
+      const I = rInt(1, 12), R = rInt(2, 25), t = rInt(5, 60);
+      const H = I * I * R * t;
+      const { o, a: ans } = makeOpts(H, [I * R * t, I * I * R, H / 2, H * 2], "J", 0);
+      return { s:"Physics", c:"Current Electricity", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A resistor of ${R} Ω carries a steady current of ${I} A for ${t} s. The thermal energy dissipated is:`,
+        o, a:ans, e:`By Joule's law, H = I²Rt = ${I}² × ${R} × ${t} = ${H} J.` };
+    },
+    () => {
+      const E = rInt(6, 36), r = rInt(1, 4), R = rInt(2, 20);
+      const V = (E * R) / (R + r);
+      const { o, a: ans } = makeOpts(V, [E, (E * r) / (R + r), E / (R + r), V * 0.5], "V", 2);
+      return { s:"Physics", c:"Current Electricity", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A cell of emf ${E} V and internal resistance ${r} Ω is connected across an external resistor of ${R} Ω. The terminal potential difference is:`,
+        o, a:ans, e:`I = E/(R + r) = ${E}/${R + r} A. Terminal voltage V = IR = ${fmt(V, 2)} V.` };
+    },
+    () => {
+      const phi1 = rInt(10, 60), phi2 = rInt(1, phi1 - 2), dt = rInt(2, 20) * 0.1;
+      const N = rInt(1, 20) * 5;
+      const emf = (N * (phi1 - phi2)) / dt;
+      const { o, a: ans } = makeOpts(emf, [(phi1 - phi2) / dt, emf / 2, emf * 2, (N * (phi1 + phi2)) / dt], "V", 1);
+      return { s:"Physics", c:"EMI & AC", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The magnetic flux through each turn of a ${N}-turn coil drops from ${phi1} Wb to ${phi2} Wb in ${fmt(dt, 1)} s. The magnitude of induced emf is:`,
+        o, a:ans, e:`|ε| = N|ΔΦ/Δt| = ${N} × (${phi1} − ${phi2})/${fmt(dt, 1)} = ${fmt(emf, 1)} V.` };
+    },
+    () => {
+      const hv = rInt(4, 15) * 0.5, phi = rInt(2, Math.floor(hv * 2) - 1) * 0.5;
+      const kmax = hv - phi;
+      const { o, a: ans } = makeOpts(kmax, [hv + phi, hv, phi, kmax * 2], "eV", 2);
+      return { s:"Physics", c:"Modern Physics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`Photons of energy ${fmt(hv, 1)} eV fall on a photosensitive surface of work function ${fmt(phi, 1)} eV. The maximum kinetic energy of emitted photoelectrons is:`,
+        o, a:ans, e:`By Einstein's photoelectric equation, K_max = hν − φ = ${fmt(hv, 1)} − ${fmt(phi, 1)} = ${fmt(kmax, 2)} eV.` };
+    },
+    () => {
+      const T1 = rInt(4, 12) * 100, T2 = rInt(2, Math.floor(T1 / 100) - 1) * 100;
+      const eta = (1 - T2 / T1) * 100;
+      const { o, a: ans } = makeOpts(eta, [(T2 / T1) * 100, 100 - eta / 2, eta / 2, Math.min(99, eta + 15)], "%", 1);
+      return { s:"Physics", c:"Thermodynamics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A Carnot engine operates between a hot reservoir at ${T1} K and a cold sink at ${T2} K. Its efficiency is:`,
+        o, a:ans, e:`η = (1 − T₂/T₁) × 100% = (1 − ${T2}/${T1}) × 100% = ${fmt(eta, 1)}%.` };
+    },
+    // Level 3 (JEE Advanced)
+    () => {
+      const m1 = rInt(1, 10), v1 = rInt(4, 24), m2 = rInt(2, 12);
+      const loss = (0.5 * m1 * m2 * v1 * v1) / (m1 + m2);
+      const { o, a: ans } = makeOpts(loss, [0.5 * m1 * v1 * v1, (0.5 * m1 * m1 * v1 * v1) / (m1 + m2), loss / 2, loss * 2], "J", 1);
+      return { s:"Physics", c:"Work, Energy & Power", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`A ${m1} kg block moving at ${v1} m/s collides head-on and sticks to a stationary ${m2} kg block on a smooth track. The kinetic energy lost in this perfectly inelastic collision is:`,
+        o, a:ans, e:`ΔKE = ½ [m₁m₂/(m₁+m₂)] v₁² = ½ × (${m1}×${m2}/${m1 + m2}) × ${v1}² = ${fmt(loss, 1)} J.` };
+    },
+    () => {
+      const R = rInt(1, 9) * 10, XL = rInt(1, 12) * 10, XC = rInt(1, 10) * 10;
+      if (XL === XC) return null;
+      const Z = Math.hypot(R, XL - XC);
+      const pf = R / Z;
+      const { o, a: ans } = makeOpts(pf, [Math.abs(XL - XC) / Z, R / (R + Math.abs(XL - XC)), pf * 0.5, Math.min(1, pf + 0.15)], "", 3);
+      return { s:"Physics", c:"EMI & AC", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`A series LCR circuit has R = ${R} Ω, X_L = ${XL} Ω, and X_C = ${XC} Ω. The power factor cos φ of the circuit is:`,
+        o, a:ans, e:`Z = √(R² + (X_L − X_C)²) = ${fmt(Z, 2)} Ω. Power factor = R/Z = ${R}/${fmt(Z, 2)} = ${fmt(pf, 3)}.` };
+    },
+    () => {
+      const shape = pick([
+        { name: "solid sphere", k: 2 / 5, frac: "2/5" },
+        { name: "hollow sphere", k: 2 / 3, frac: "2/3" },
+        { name: "solid cylinder", k: 1 / 2, frac: "1/2" },
+        { name: "thin ring", k: 1, frac: "1" }
+      ]);
+      const ang = pick([30, 37, 45, 53, 60]);
+      const sinMap = { 30: 0.5, 37: 0.6, 45: 0.707, 53: 0.8, 60: 0.866 };
+      const acc = (10 * sinMap[ang]) / (1 + shape.k);
+      const { o, a: ans } = makeOpts(acc, [10 * sinMap[ang], (10 * sinMap[ang]) * shape.k, acc * 0.5, (10 * sinMap[ang]) / (2 + shape.k)], "m/s²", 2);
+      return { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`A ${shape.name} rolls without slipping down an inclined plane of angle ${ang}° (g = 10 m/s²). Its linear acceleration down the incline is:`,
+        o, a:ans, e:`a = g sin θ / (1 + I/mR²) = (10 × ${sinMap[ang]}) / (1 + ${shape.frac}) = ${fmt(acc, 2)} m/s².` };
+    },
+    () => {
+      const V = rInt(1, 25) * 4;
+      const lam = 12.27 / Math.sqrt(V);
+      const { o, a: ans } = makeOpts(lam, [12.27 / V, lam * 2, lam / 2, 12.27 * Math.sqrt(V) / 10], "Å", 2);
+      return { s:"Physics", c:"Modern Physics", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`An electron is accelerated from rest through a potential difference of ${V} V. Its de Broglie wavelength is closest to:`,
+        o, a:ans, e:`λ ≈ 12.27/√V Å = 12.27/√${V} ≈ ${fmt(lam, 2)} Å.` };
+    }
+  ];
+
+  // ---- CHEMISTRY TEMPLATES ----
+  const CHE_TEMPLATES = [
+    // Level 1 (Warm-up)
+    () => {
+      const sub = pick([
+        { name: "H₂O", M: 18 }, { name: "CO₂", M: 44 }, { name: "NH₃", M: 17 },
+        { name: "CH₄", M: 16 }, { name: "NaOH", M: 40 }, { name: "CaCO₃", M: 100 }, { name: "H₂SO₄", M: 98 }
+      ]);
+      const moles = rInt(1, 15) * 0.5;
+      const mass = moles * sub.M;
+      const { o, a: ans } = makeOpts(moles, [moles * 2, moles * 0.5, mass / 10, moles + 1], "mol", 2);
+      return { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`How many moles are present in ${fmt(mass, 1)} g of ${sub.name} (molar mass = ${sub.M} g/mol)?`,
+        o, a:ans, e:`Moles = mass / molar mass = ${fmt(mass, 1)} / ${sub.M} = ${fmt(moles, 2)} mol.` };
+    },
+    () => {
+      const n = rInt(1, 6);
+      const maxE = 2 * n * n;
+      const { o, a: ans } = makeOpts(maxE, [n * n, 2 * n, 4 * n * n, maxE + 2], "", 0);
+      return { s:"Chemistry", c:"Atomic Structure", lvl:1, pyq:false,
+        q:`The maximum number of electrons that can be accommodated in the shell with principal quantum number n = ${n} is:`,
+        o, a:ans, e:`Maximum electrons in shell n = 2n² = 2(${n}²) = ${maxE}.` };
+    },
+    () => {
+      const exp = rInt(1, 6);
+      const { o, a: ans } = makeOpts(exp, [14 - exp, exp + 1, exp - 1 || 7, exp * 2], "", 1);
+      return { s:"Chemistry", c:"Equilibrium", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`The pH of a 10⁻${exp} M aqueous HCl solution at 25 °C is:`,
+        o, a:ans, e:`HCl is a strong acid: [H⁺] = 10⁻${exp} M, so pH = −log(10⁻${exp}) = ${exp}.` };
+    },
+    // Level 2 (JEE Main)
+    () => {
+      const M_sub = pick([{ name: "NaOH", M: 40 }, { name: "H₂SO₄", M: 98 }, { name: "urea (M=60)", M: 60 }, { name: "glucose (M=180)", M: 180 }]);
+      const mol = rInt(1, 10) * 0.1;
+      const mass = mol * M_sub.M;
+      const volMl = pick([200, 250, 500, 1000, 2000]);
+      const M = mol / (volMl / 1000);
+      const { o, a: ans } = makeOpts(M, [M * 2, M / 2, M * 10, mol], "M", 2);
+      return { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`${fmt(mass, 1)} g of ${M_sub.name} is dissolved to make ${volMl} mL of aqueous solution. The molarity of the solution is:`,
+        o, a:ans, e:`Moles = ${fmt(mass, 1)}/${M_sub.M} = ${fmt(mol, 2)}. Molarity = ${fmt(mol, 2)} / (${volMl}/1000 L) = ${fmt(M, 2)} M.` };
+    },
+    () => {
+      const n = rInt(2, 6), l = rInt(0, Math.min(3, n - 1));
+      const subName = ["s", "p", "d", "f"][l];
+      const nodes = n - l - 1;
+      const { o, a: ans } = makeOpts(nodes, [n - 1, n - l, l, nodes + 2], "", 0);
+      return { s:"Chemistry", c:"Atomic Structure", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The number of radial (spherical) nodes in a ${n}${subName} orbital is:`,
+        o, a:ans, e:`Radial nodes = n − l − 1 = ${n} − ${l} − 1 = ${nodes}.` };
+    },
+    () => {
+      const n = rInt(1, 5), Z = rInt(1, 4);
+      const sp = ["H", "He⁺", "Li²⁺", "Be³⁺"][Z - 1];
+      const E = -13.6 * (Z * Z) / (n * n);
+      const { o, a: ans } = makeOpts(E, [-13.6 * Z / (n * n), -13.6 / (n * n), -E, E * 2], "eV", 2);
+      return { s:"Chemistry", c:"Atomic Structure", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`According to Bohr's model, the energy of an electron in the n = ${n} orbit of ${sp} (Z = ${Z}) is:`,
+        o, a:ans, e:`E_n = −13.6 × Z²/n² = −13.6 × ${Z}²/${n}² = ${fmt(E, 2)} eV.` };
+    },
+    () => {
+      const k = rInt(1, 20) * 0.01;
+      const tHalf = 0.693 / k;
+      const { o, a: ans } = makeOpts(tHalf, [1 / k, 0.693 * k, tHalf * 2, tHalf / 2], "min", 2);
+      return { s:"Chemistry", c:"Chemical Kinetics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`A first-order reaction has a rate constant k = ${fmt(k, 2)} min⁻¹. Its half-life t₁/₂ is:`,
+        o, a:ans, e:`For a first-order reaction, t₁/₂ = 0.693 / k = 0.693 / ${fmt(k, 2)} = ${fmt(tHalf, 2)} min.` };
+    },
+    () => {
+      const m = rInt(1, 12) * 0.25, iFactor = pick([1, 2, 3]);
+      const solute = iFactor === 1 ? "urea (i = 1)" : iFactor === 2 ? "NaCl (i = 2)" : "CaCl₂ (i = 3)";
+      const dTb = iFactor * 0.52 * m;
+      const { o, a: ans } = makeOpts(dTb, [0.52 * m, dTb * 2, dTb / 2, iFactor * 1.86 * m], "K", 2);
+      return { s:"Chemistry", c:"Solutions", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The boiling point elevation of a ${fmt(m, 2)} molal aqueous solution of ${solute} (K_b = 0.52 K kg/mol) is:`,
+        o, a:ans, e:`ΔT_b = i · K_b · m = ${iFactor} × 0.52 × ${fmt(m, 2)} = ${fmt(dTb, 2)} K.` };
+    },
+    () => {
+      const dH = rInt(20, 120), dS = rInt(50, 250);
+      const T = (dH * 1000) / dS;
+      const { o, a: ans } = makeOpts(T, [dH / dS, T * 2, T / 2, T + 100], "K", 1);
+      return { s:"Chemistry", c:"Thermodynamics", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`For a reaction, ΔH = +${dH} kJ/mol and ΔS = +${dS} J/(mol·K). Above what temperature does the reaction become spontaneous?`,
+        o, a:ans, e:`Spontaneity starts at ΔG = 0 ⇒ T = ΔH/ΔS = ${dH * 1000}/${dS} = ${fmt(T, 1)} K.` };
+    },
+    // Level 3 (JEE Advanced)
+    () => {
+      const tHalf = rInt(5, 40), nHalves = rInt(2, 5);
+      const totalT = tHalf * nHalves;
+      const pctDone = (1 - Math.pow(0.5, nHalves)) * 100;
+      const { o, a: ans } = makeOpts(pctDone, [Math.pow(0.5, nHalves) * 100, Math.min(99, 50 * nHalves / 2), pctDone - 12.5, 100 - pctDone / 2], "%", 2);
+      return { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`A first-order reaction has a half-life of ${tHalf} minutes. What percentage of the reactant is consumed after ${totalT} minutes?`,
+        o, a:ans, e:`${totalT} min = ${nHalves} half-lives. Remaining = (1/2)^${nHalves}; consumed = (1 − 1/${Math.pow(2, nHalves)}) × 100% = ${fmt(pctDone, 2)}%.` };
+    },
+    () => {
+      const C = pick([0.01, 0.04, 0.09, 0.1, 0.16, 0.25]), kaBase = pick([1, 2, 4, 5]), kaExp = pick([4, 5, 6]);
+      const Ka = kaBase * Math.pow(10, -kaExp);
+      const H = Math.sqrt(Ka * C);
+      const pH = -Math.log10(H);
+      const { o, a: ans } = makeOpts(pH, [pH + 1, pH - 1, -Math.log10(C), kaExp], "", 2);
+      return { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`Calculate the approximate pH of a ${C} M monoprotic weak acid solution with K_a = ${kaBase} × 10⁻${kaExp}:`,
+        o, a:ans, e:`[H⁺] = √(K_a·C) = √(${kaBase}×10⁻${kaExp} × ${C}) = ${H.toExponential(2)} M ⇒ pH = −log[H⁺] ≈ ${fmt(pH, 2)}.` };
+    },
+    () => {
+      const eCat = rInt(30, 150) * 0.01, eAn = -rInt(20, 120) * 0.01;
+      const eCell = eCat - eAn;
+      const n = pick([1, 2]);
+      const dG = -n * 96.5 * eCell; // in kJ/mol
+      const { o, a: ans } = makeOpts(dG, [-dG, dG / 2, -n * 96.5 * (eCat + eAn), dG * 2], "kJ/mol", 1);
+      return { s:"Chemistry", c:"Redox & Electrochemistry", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`A galvanic cell (n = ${n}) has E°_cathode = +${fmt(eCat, 2)} V and E°_anode = ${fmt(eAn, 2)} V. Using F = 96500 C/mol, ΔG° is:`,
+        o, a:ans, e:`E°_cell = ${fmt(eCat, 2)} − (${fmt(eAn, 2)}) = ${fmt(eCell, 2)} V. ΔG° = −nFE°_cell = ${fmt(dG, 1)} kJ/mol.` };
+    }
+  ];
+
+  // ---- MATHEMATICS TEMPLATES ----
+  const MAT_TEMPLATES = [
+    // Level 1 (Warm-up)
+    () => {
+      const n = rInt(5, 45);
+      const sum = (n * (n + 1)) / 2;
+      const { o, a: ans } = makeOpts(sum, [n * n, (n * (n - 1)) / 2, sum + n, sum * 2], "", 0);
+      return { s:"Maths", c:"Sequences & Series", lvl:1, pyq:false,
+        q:`The sum of the first ${n} natural numbers (1 + 2 + … + ${n}) is:`,
+        o, a:ans, e:`S_n = n(n + 1)/2 = ${n} × ${n + 1} / 2 = ${sum}.` };
+    },
+    () => {
+      const a = rInt(-12, 12) || 3, b = rInt(-12, 12) || 4;
+      const mod = Math.hypot(a, b);
+      const { o, a: ans } = makeOpts(mod, [Math.abs(a) + Math.abs(b), a * a + b * b, Math.abs(a - b) || 1, mod * 2], "", 2);
+      return { s:"Maths", c:"Complex Numbers", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`The modulus |z| of the complex number z = ${a} ${b >= 0 ? "+" : "−"} ${Math.abs(b)}i is:`,
+        o, a:ans, e:`|z| = √((${a})² + (${b})²) = √${a * a + b * b} = ${fmt(mod, 2)}.` };
+    },
+    () => {
+      const a = rInt(-9, 9), b = rInt(-9, 9), c = rInt(-9, 9), d = rInt(-9, 9);
+      const det = a * d - b * c;
+      const { o, a: ans } = makeOpts(det, [a * d + b * c, b * c - a * d, a * b - c * d, det + 2], "", 0);
+      return { s:"Maths", c:"Matrices & Determinants", lvl:1, pyq:true, yr:"PYQ Pattern",
+        q:`The determinant of the 2×2 matrix [[${a}, ${b}], [${c}, ${d}]] is:`,
+        o, a:ans, e:`det = (${a})(${d}) − (${b})(${c}) = ${a * d} − (${b * c}) = ${det}.` };
+    },
+    // Level 2 (JEE Main)
+    () => {
+      const r1 = rInt(-8, 10), r2 = rInt(-8, 10);
+      if (r1 === r2) return null;
+      const s = r1 + r2, p = r1 * r2;
+      const val = s * s - 2 * p;
+      const { o, a: ans } = makeOpts(val, [s * s + 2 * p, s * s - p, Math.abs(s * p) || val + 4, val + 2 * p || val + 6], "", 0);
+      const bTerm = s === 0 ? "" : (s > 0 ? ` − ${s}x` : ` + ${-s}x`);
+      const cTerm = p === 0 ? "" : (p > 0 ? ` + ${p}` : ` − ${-p}`);
+      return { s:"Maths", c:"Quadratic Equations", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`If α and β are the roots of x²${bTerm}${cTerm} = 0, then the value of α² + β² is:`,
+        o, a:ans, e:`α + β = ${s}, αβ = ${p}. α² + β² = (α + β)² − 2αβ = ${s * s} − ${2 * p} = ${val}.` };
+    },
+    () => {
+      const a = rInt(1, 15), d = rInt(2, 9), n = rInt(6, 25);
+      const an = a + (n - 1) * d;
+      const { o, a: ans } = makeOpts(an, [a + n * d, a + (n - 2) * d, an + d, an - a], "", 0);
+      return { s:"Maths", c:"Sequences & Series", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`In an arithmetic progression with first term ${a} and common difference ${d}, the ${n}th term is:`,
+        o, a:ans, e:`a_n = a + (n − 1)d = ${a} + ${n - 1} × ${d} = ${an}.` };
+    },
+    () => {
+      const a = rInt(1, 12), rDen = rInt(2, 7);
+      const sum = a / (1 - 1 / rDen);
+      const { o, a: ans } = makeOpts(sum, [a * rDen, a / (1 + 1 / rDen), sum / 2, sum + a], "", 2);
+      return { s:"Maths", c:"Sequences & Series", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The sum of the infinite geometric series ${a} + ${a}/${rDen} + ${a}/${rDen * rDen} + … is:`,
+        o, a:ans, e:`S_∞ = a / (1 − r) = ${a} / (1 − 1/${rDen}) = ${fmt(sum, 2)}.` };
+    },
+    () => {
+      const a = rInt(1, 8), b = rInt(1, 12), x0 = rInt(1, 6);
+      const slope = 2 * a * x0 + b;
+      const { o, a: ans } = makeOpts(slope, [a * x0 * x0 + b * x0, 2 * a * x0, a * x0 + b, slope + a], "", 0);
+      return { s:"Maths", c:"Application of Derivatives", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The slope of the tangent to the curve y = ${a}x² + ${b}x at x = ${x0} is:`,
+        o, a:ans, e:`dy/dx = ${2 * a}x + ${b}. At x = ${x0}, slope = ${2 * a}(${x0}) + ${b} = ${slope}.` };
+    },
+    () => {
+      const k = rInt(1, 9), b = rInt(1, 6);
+      const val = (k * Math.pow(b, 3)) / 3;
+      const { o, a: ans } = makeOpts(val, [k * b * b, (k * b * b) / 2, k * Math.pow(b, 3), val * 2], "", 2);
+      return { s:"Maths", c:"Integration", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The value of the definite integral ∫₀^${b} ${k}x² dx is:`,
+        o, a:ans, e:`∫₀^${b} ${k}x² dx = [${k}x³/3]₀^${b} = ${k}(${b}³)/3 = ${fmt(val, 2)}.` };
+    },
+    () => {
+      const a1 = rInt(-6, 6), a2 = rInt(-6, 6), a3 = rInt(-6, 6);
+      const b1 = rInt(-6, 6), b2 = rInt(-6, 6), b3 = rInt(-6, 6);
+      const dot = a1 * b1 + a2 * b2 + a3 * b3;
+      const { o, a: ans } = makeOpts(dot, [dot + 2, -dot || 3, a1 + b1 + a2 + b2 + a3 + b3, dot * 2 || 4], "", 0);
+      return { s:"Maths", c:"Vectors", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`The dot product of vectors a = (${a1}, ${a2}, ${a3}) and b = (${b1}, ${b2}, ${b3}) is:`,
+        o, a:ans, e:`a·b = (${a1})(${b1}) + (${a2})(${b2}) + (${a3})(${b3}) = ${dot}.` };
+    },
+    () => {
+      const detA = rInt(2, 9), k = rInt(2, 5), n = pick([2, 3]);
+      const val = Math.pow(k, n) * detA;
+      const { o, a: ans } = makeOpts(val, [k * detA, Math.pow(k, n - 1) * detA, Math.pow(detA, k), val * k], "", 0);
+      return { s:"Maths", c:"Matrices & Determinants", lvl:2, pyq:true, yr:"PYQ Pattern",
+        q:`If A is a ${n}×${n} matrix with |A| = ${detA}, then the value of |${k}A| is:`,
+        o, a:ans, e:`For an n×n matrix, |kA| = kⁿ|A| = ${k}^${n} × ${detA} = ${val}.` };
+    },
+    // Level 3 (JEE Advanced)
+    () => {
+      const n = rInt(5, 11), r = rInt(2, n - 2);
+      const fact = (x) => { let f = 1; for (let i = 2; i <= x; i++) f *= i; return f; };
+      const comb = Math.round(fact(n) / (fact(r) * fact(n - r)));
+      const aCoeff = rInt(1, 4);
+      const coeff = comb * Math.pow(aCoeff, r);
+      const { o, a: ans } = makeOpts(coeff, [comb, comb * aCoeff, Math.round(coeff / 2), coeff * aCoeff], "", 0);
+      return { s:"Maths", c:"Binomial Theorem", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`The coefficient of x^${r} in the binomial expansion of (1 + ${aCoeff}x)^${n} is:`,
+        o, a:ans, e:`T_{r+1} has coefficient C(${n},${r}) · ${aCoeff}^${r} = ${comb} × ${Math.pow(aCoeff, r)} = ${coeff}.` };
+    },
+    () => {
+      const A = rInt(1, 6), B = rInt(1, 6), C = rInt(1, 6);
+      const d1 = rInt(1, 15), d2 = d1 + rInt(2, 18);
+      const dist = (d2 - d1) / Math.hypot(A, B, C);
+      const { o, a: ans } = makeOpts(dist, [(d2 - d1) / (A + B + C), (d2 + d1) / Math.hypot(A, B, C), dist * 2, dist / 2], "", 2);
+      return { s:"Maths", c:"3D Geometry", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`The perpendicular distance between the parallel planes ${A}x + ${B}y + ${C}z = ${d1} and ${A}x + ${B}y + ${C}z = ${d2} is:`,
+        o, a:ans, e:`d = |d₂ − d₁| / √(A² + B² + C²) = |${d2} − ${d1}| / √(${A * A + B * B + C * C}) = ${fmt(dist, 2)}.` };
+    },
+    () => {
+      const a = rInt(1, 5), b = rInt(2, 12), c = rInt(1, 10);
+      const xMax = b / (2 * a);
+      const yMax = -a * xMax * xMax + b * xMax + c;
+      const { o, a: ans } = makeOpts(yMax, [c, yMax + a, xMax, yMax - b], "", 2);
+      return { s:"Maths", c:"Application of Derivatives", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`The maximum value of the function f(x) = −${a}x² + ${b}x + ${c} for all real x is:`,
+        o, a:ans, e:`f'(x) = −${2 * a}x + ${b} = 0 ⇒ x = ${fmt(xMax, 2)}. Since f''(x) < 0, f_max = f(${fmt(xMax, 2)}) = ${fmt(yMax, 2)}.` };
+    },
+    () => {
+      const detA = rInt(2, 10), n = pick([3, 4]);
+      const val = Math.pow(detA, n - 1);
+      const { o, a: ans } = makeOpts(val, [detA, Math.pow(detA, n), detA * (n - 1), val * detA], "", 0);
+      return { s:"Maths", c:"Matrices & Determinants", lvl:3, pyq:true, yr:"PYQ Pattern",
+        q:`If A is a non-singular ${n}×${n} matrix with |A| = ${detA}, then |adj(A)| equals:`,
+        o, a:ans, e:`|adj(A)| = |A|^(n−1) = ${detA}^${n - 1} = ${val}.` };
+    }
+  ];
+
+  // Weighted pools to achieve wise JEE difficulty distribution (~25% L1, ~55% L2, ~20% L3)
+  const ALL_TEMPLATES = [...PHY_TEMPLATES, ...CHE_TEMPLATES, ...MAT_TEMPLATES];
+  const L1_T = ALL_TEMPLATES.filter((_, i) => [0,1,2,3, 17,18,19, 29,30,31].includes(i));
+  const L2_T = ALL_TEMPLATES.filter((_, i) => [4,5,6,7,8,9,10,11,12, 20,21,22,23,24,25, 32,33,34,35,36,37,38].includes(i));
+  const L3_T = ALL_TEMPLATES.filter((_, i) => [13,14,15,16, 26,27,28, 39,40,41,42].includes(i));
+
+  const seenQ = new Set(QUESTIONS.map((q) => q.q));
+  const TARGET_GENERATED = 20000;
+  let generated = 0;
+  let guard = 0;
+
+  while (generated < TARGET_GENERATED && guard < 120000) {
+    guard++;
+    const roll = rng();
+    const bucket = roll < 0.25 ? L1_T : (roll < 0.80 ? L2_T : L3_T);
+    const fn = pick(bucket);
+    const item = fn();
+    if (!item || seenQ.has(item.q)) continue;
+    seenQ.add(item.q);
+    QUESTIONS.push(item);
+    generated++;
+  }
+})();
+
+
+/* ============================================================
+   JEE MAIN SECTION-B NUMERICAL (INTEGER-TYPE) QUESTIONS + HINTS
+   Format: { type:"num", s, c, lvl, pyq, yr, q, ans: number, h: hint, e: explanation }
+   ============================================================ */
+(function addNumericalQuestions() {
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(99002027);
+  const rInt = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+
+  const NUM_TEMPLATES = [
+    () => {
+      const u = rInt(5, 30), a = rInt(2, 10), t = rInt(2, 12);
+      const s = u * t + 0.5 * a * t * t;
+      if (!Number.isInteger(s)) return null;
+      return { type:"num", s:"Physics", c:"Kinematics", lvl:2, pyq:true, yr:"Section B",
+        q:`[Numerical] A particle starts with initial velocity ${u} m/s and uniform acceleration ${a} m/s². Find the distance (in metres) covered in ${t} s.`,
+        ans: s, h:`Use the second equation of motion: s = ut + ½at².`,
+        e:`s = (${u})(${t}) + ½(${a})(${t}²) = ${u*t} + ${0.5*a*t*t} = ${s} m.` };
+    },
+    () => {
+      const m = rInt(2, 15), v = rInt(2, 12) * 2;
+      const ke = 0.5 * m * v * v;
+      return { type:"num", s:"Physics", c:"Work, Energy & Power", lvl:1, pyq:true, yr:"Section B",
+        q:`[Numerical] A block of mass ${m} kg moves at ${v} m/s. Calculate its kinetic energy (in Joules).`,
+        ans: ke, h:`Kinetic energy is given by KE = ½mv².`,
+        e:`KE = ½ × ${m} × ${v}² = ${ke} J.` };
+    },
+    () => {
+      const R = rInt(2, 20), I = rInt(1, 10), t = rInt(2, 20);
+      const H = I * I * R * t;
+      return { type:"num", s:"Physics", c:"Current Electricity", lvl:2, pyq:true, yr:"Section B",
+        q:`[Numerical] A ${R} Ω resistor carries ${I} A for ${t} s. Find the heat produced (in Joules).`,
+        ans: H, h:`Apply Joule's law of heating: H = I²Rt.`,
+        e:`H = (${I}²)(${R})(${t}) = ${H} J.` };
+    },
+    () => {
+      const n = rInt(2, 8);
+      const maxE = 2 * n * n;
+      return { type:"num", s:"Chemistry", c:"Atomic Structure", lvl:1, pyq:true, yr:"Section B",
+        q:`[Numerical] Find the maximum number of electrons in the shell with principal quantum number n = ${n}.`,
+        ans: maxE, h:`The capacity of shell n is 2n².`,
+        e:`Maximum electrons = 2 × ${n}² = ${maxE}.` };
+    },
+    () => {
+      const n = rInt(3, 7), l = rInt(0, Math.min(3, n - 1));
+      const sub = ["s","p","d","f"][l];
+      const nodes = n - l - 1;
+      return { type:"num", s:"Chemistry", c:"Atomic Structure", lvl:2, pyq:true, yr:"Section B",
+        q:`[Numerical] How many radial nodes are present in a ${n}${sub} orbital?`,
+        ans: nodes, h:`Radial nodes = n − l − 1 (where s=0, p=1, d=2, f=3).`,
+        e:`For ${n}${sub}: n = ${n}, l = ${l} ⇒ radial nodes = ${n} − ${l} − 1 = ${nodes}.` };
+    },
+    () => {
+      const a = rInt(1, 8), b = rInt(1, 10), c = rInt(1, 9), d = rInt(1, 10);
+      const det = a * d - b * c;
+      return { type:"num", s:"Maths", c:"Matrices & Determinants", lvl:2, pyq:true, yr:"Section B",
+        q:`[Numerical] Evaluate the determinant of [[${a}, ${b}], [${c}, ${d}]].`,
+        ans: det, h:`For a 2×2 matrix [[a,b],[c,d]], det = ad − bc.`,
+        e:`det = (${a})(${d}) − (${b})(${c}) = ${a*d} − ${b*c} = ${det}.` };
+    },
+    () => {
+      const r1 = rInt(1, 9), r2 = rInt(1, 9);
+      const s = r1 + r2, p = r1 * r2;
+      const val = r1 * r1 + r2 * r2;
+      return { type:"num", s:"Maths", c:"Quadratic Equations", lvl:2, pyq:true, yr:"Section B",
+        q:`[Numerical] If α and β are the roots of x² − ${s}x + ${p} = 0, find the value of α² + β².`,
+        ans: val, h:`Use Vieta's formulas: α² + β² = (α + β)² − 2αβ.`,
+        e:`α + β = ${s}, αβ = ${p} ⇒ α² + β² = ${s*s} − ${2*p} = ${val}.` };
+    },
+    () => {
+      const n = rInt(3, 12);
+      const sum = (n * (n + 1) * (2 * n + 1)) / 6;
+      return { type:"num", s:"Maths", c:"Sequences & Series", lvl:3, pyq:true, yr:"Section B",
+        q:`[Numerical] Find the sum of squares of the first ${n} natural numbers (1² + 2² + … + ${n}²).`,
+        ans: sum, h:`Use Σn² = n(n + 1)(2n + 1) / 6.`,
+        e:`Σn² = ${n}(${n+1})(${2*n+1})/6 = ${sum}.` };
+    }
+  ];
+
+  const seen = new Set(QUESTIONS.map((q) => q.q));
+  let added = 0, guard = 0;
+  while (added < 600 && guard < 6000) {
+    guard++;
+    const fn = NUM_TEMPLATES[Math.floor(rng() * NUM_TEMPLATES.length)];
+    const item = fn();
+    if (!item || seen.has(item.q)) continue;
+    seen.add(item.q);
+    QUESTIONS.push(item);
+    added++;
+  }
+})();
 
 /* Data sanity: fix the two intentionally-flagged items (kept simple & explicit) */
 QUESTIONS.forEach((q, i) => { q.id = i; });
