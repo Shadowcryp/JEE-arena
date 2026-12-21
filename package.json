@@ -1,0 +1,12 @@
+{
+  "name": "jee-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JEE practice + live two-player battle quiz. Zero dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build": "python3 build.py"
+  },
+  "engines": { "node": ">=18" }
+}
