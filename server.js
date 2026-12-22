@@ -10,13 +10,13 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-const { QUESTIONS, pickFresh } = require("./data.js");
+const { QUESTIONS } = require("./data.js");
 
 const PORT = process.env.PORT || 3000;
 const HOST = "0.0.0.0";
 const ROOT = __dirname;
 
-const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 }; // Wise JEE timer by difficulty
+const LEVEL_TIME_SEC = { 1: 90, 2: 90, 3: 180 }; // Wise JEE timer by difficulty
 const REVEAL_MS = 5000;        // how long the answer + explanation screen stays
 const COUNTDOWN_MS = 3200;     // 3-2-1 before the first question
 const ROOM_TTL_MS = 2 * 3600 * 1000;
@@ -78,7 +78,7 @@ function sanitizeSettings(s) {
   const pyqOnly = !!s.pyqOnly;
   const chapter = typeof s.chapter === "string" && s.chapter.trim() ? s.chapter.trim().slice(0, 60) : "all";
   return { subjects: subjects.length ? subjects : ["Physics", "Chemistry", "Maths"],
-           levels: levels.length ? levels : [2, 3], count, timer, pyqOnly, chapter };
+           levels: levels.length ? levels.filter((x) => x >= 2) : [2, 3], count, timer, pyqOnly, chapter };
 }
 
 function addPlayer(room, name, existingId) {
@@ -101,7 +101,6 @@ function getRoom(code) {
 
 /* ---------------- question picking ---------------- */
 function pickQuestions(room) {
-  const recent = room.recent || [];
   const s = room.settings;
   let pool = QUESTIONS.filter((q) =>
     s.subjects.includes(q.s) && s.levels.includes(q.lvl) &&
@@ -123,20 +122,18 @@ function pickQuestions(room) {
     const n1 = Math.max(1, Math.round(s.count * 0.25));
     const n3 = Math.max(1, Math.round(s.count * 0.20));
     const n2 = Math.max(1, s.count - n1 - n3);
-    const p1 = pickFresh(shuffle(pool.filter((q) => q.lvl === 1)), n1, recent);
-    const p2 = pickFresh(shuffle(pool.filter((q) => q.lvl === 2)), n2, recent);
-    const p3 = pickFresh(shuffle(pool.filter((q) => q.lvl === 3)), n3, recent);
+    const p1 = shuffle(pool.filter((q) => q.lvl === 1)).slice(0, n1);
+    const p2 = shuffle(pool.filter((q) => q.lvl === 2)).slice(0, n2);
+    const p3 = shuffle(pool.filter((q) => q.lvl === 3)).slice(0, n3);
     picked = [...p1, ...p2, ...p3];
     if (picked.length < s.count) {
       const used = new Set(picked.map((q) => q.id));
-      const extra = pickFresh(shuffle(pool.filter((q) => !used.has(q.id))), s.count - picked.length, recent.concat(picked.map((q) => q.tplId)));
+      const extra = shuffle(pool.filter((q) => !used.has(q.id))).slice(0, s.count - picked.length);
       picked = picked.concat(extra);
     }
   } else {
-    picked = pickFresh(shuffle(pool), s.count, recent);
+    picked = shuffle(pool).slice(0, Math.min(s.count, pool.length));
   }
-
-  room.recent = recent.concat(picked.map((q) => q.tplId)).slice(-150);
 
   return picked.map((q) => {
     if (q.type === "num") {

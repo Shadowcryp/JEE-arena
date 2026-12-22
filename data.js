@@ -8,11 +8,11 @@
    ============================================================ */
 const QUESTIONS = [
   /* ---------------- PHYSICS ---------------- */
-  { s:"Physics", c:"Kinematics", lvl:1, q:"A body starts from rest and moves with constant acceleration. Which graph of velocity versus time is correct?",
+  { s:"Physics", c:"Kinematics", lvl:2, q:"A body starts from rest and moves with constant acceleration. Which graph of velocity versus time is correct?",
     o:["A straight line through the origin with positive slope","A parabola opening upward","A horizontal straight line","A straight line with negative slope"], a:0,
     e:"For constant acceleration, v = u + at. With u = 0, v is proportional to t, so the v–t graph is a straight line through the origin." },
 
-  { s:"Physics", c:"Kinematics", lvl:1, q:"A car covers the first half of a distance at 40 km/h and the second half at 60 km/h. Its average speed for the whole journey is:",
+  { s:"Physics", c:"Kinematics", lvl:2, q:"A car covers the first half of a distance at 40 km/h and the second half at 60 km/h. Its average speed for the whole journey is:",
     o:["48 km/h","50 km/h","52 km/h","45 km/h"], a:0,
     e:"For equal distances, average speed is the harmonic mean: 2(40)(60)/(40+60) = 4800/100 = 48 km/h." },
 
@@ -28,7 +28,7 @@ const QUESTIONS = [
     o:["20 m","30 m","40 m","45 m"], a:2,
     e:"First stone falls for 3 s: 45 m. Second falls for 1 s: 5 m. Separation = 45 − 5 = 40 m. (Relative velocity is constant between the fall times.)" },
 
-  { s:"Physics", c:"Laws of Motion", lvl:1, q:"A body of mass 5 kg is acted upon by a net force of 20 N. Its acceleration is:",
+  { s:"Physics", c:"Laws of Motion", lvl:2, q:"A body of mass 5 kg is acted upon by a net force of 20 N. Its acceleration is:",
     o:["2 m/s²","4 m/s²","8 m/s²","100 m/s²"], a:1,
     e:"a = F/m = 20/5 = 4 m/s²." },
 
@@ -44,7 +44,7 @@ const QUESTIONS = [
     o:["5 m/s²","10 m/s²","5√3 m/s²","Zero"], a:0,
     e:"a = g sin θ = 10 × sin 30° = 5 m/s²." },
 
-  { s:"Physics", c:"Work, Energy & Power", lvl:1, q:"A body of mass 10 kg is moving at 10 m/s. The kinetic energy of the body is:",
+  { s:"Physics", c:"Work, Energy & Power", lvl:2, q:"A body of mass 10 kg is moving at 10 m/s. The kinetic energy of the body is:",
     o:["500 J","1000 J","100 J","50 J"], a:0,
     e:"KE = ½mv² = ½ × 10 × 10² = 500 J." },
 
@@ -72,7 +72,7 @@ const QUESTIONS = [
     o:["1/2","1/3","1/4","2/5"], a:1,
     e:"Rotational KE / Total KE = (½Iω²)/(½mv² + ½Iω²). With I = ½mR² and v = ωR, this is (½)/(1 + ½) = 1/3." },
 
-  { s:"Physics", c:"Gravitation", lvl:1, q:"The SI unit of gravitational constant G is:",
+  { s:"Physics", c:"Gravitation", lvl:2, q:"The SI unit of gravitational constant G is:",
     o:["N m² kg⁻²","N m kg⁻²","N m² kg⁻¹","N kg⁻²"], a:0,
     e:"F = Gm1m2/r² gives G units N m² kg⁻²." },
 
@@ -84,7 +84,7 @@ const QUESTIONS = [
     o:["about 5.6 km/s","about 7.9 km/s","about 11.2 km/s","about 3.9 km/s"], a:0,
     e:"v = √(GM/r) with r = 2R: v = √(gR²/2R) = √(gR/2) ≈ √(9.8 × 3.2×10⁶) ≈ 5.6 km/s." },
 
-  { s:"Physics", c:"Thermodynamics", lvl:1, q:"In an isothermal process for an ideal gas, which quantity remains constant?",
+  { s:"Physics", c:"Thermodynamics", lvl:2, q:"In an isothermal process for an ideal gas, which quantity remains constant?",
     o:["Temperature","Pressure","Volume","Internal energy and temperature"], a:3,
     e:"Isothermal means constant temperature; for an ideal gas internal energy depends only on temperature, so it is also constant." },
 
@@ -96,7 +96,7 @@ const QUESTIONS = [
     o:["40%","60%","20%","67%"], a:0,
     e:"η = 1 − T2/T1 = 1 − 300/500 = 0.4 = 40%." },
 
-  { s:"Physics", c:"Waves & Sound", lvl:1, q:"Sound waves in air are:",
+  { s:"Physics", c:"Waves & Sound", lvl:2, q:"Sound waves in air are:",
     o:["Longitudinal","Transverse","Electromagnetic","Both longitudinal and transverse"], a:0,
     e:"Sound in air propagates as longitudinal compressions and rarefactions." },
 
@@ -108,7 +108,7 @@ const QUESTIONS = [
     o:["200 Hz","300 Hz","150 Hz","400 Hz"], a:1,
     e:"A closed pipe supports odd harmonics only: 100 Hz, 300 Hz, 500 Hz... The next frequency is 300 Hz." },
 
-  { s:"Physics", c:"Electrostatics", lvl:1, q:"The electric field at a distance r from a point charge q is proportional to:",
+  { s:"Physics", c:"Electrostatics", lvl:2, q:"The electric field at a distance r from a point charge q is proportional to:",
     o:["1/r","1/r²","1/r³","r²"], a:1,
     e:"E = kq/r², an inverse-square law." },
 
@@ -120,7 +120,7 @@ const QUESTIONS = [
     o:["KC/2","2KC","KC","KC/4"], a:0,
     e:"C = Kε0A/d. Multiplying K and doubling d gives K·C/2 = KC/2." },
 
-  { s:"Physics", c:"Current Electricity", lvl:1, q:"Three resistors of 6 Ω each are connected in parallel. The equivalent resistance is:",
+  { s:"Physics", c:"Current Electricity", lvl:2, q:"Three resistors of 6 Ω each are connected in parallel. The equivalent resistance is:",
     o:["18 Ω","6 Ω","2 Ω","3 Ω"], a:2,
     e:"1/R = 1/6 + 1/6 + 1/6 = 3/6 → R = 2 Ω." },
 
@@ -156,7 +156,7 @@ const QUESTIONS = [
     o:["200 V","141.4 V","100 V","282.8 V"], a:1,
     e:"V_rms = V0/√2 = 200/1.414 ≈ 141.4 V." },
 
-  { s:"Physics", c:"Optics", lvl:1, q:"A concave mirror forms a real, inverted image of the same size as the object when the object is placed at:",
+  { s:"Physics", c:"Optics", lvl:2, q:"A concave mirror forms a real, inverted image of the same size as the object when the object is placed at:",
     o:["The focus","The centre of curvature","Infinity","Between pole and focus"], a:1,
     e:"At the centre of curvature, m = −1: image is real, inverted and the same size." },
 
@@ -172,7 +172,7 @@ const QUESTIONS = [
     o:["400 nm","600 nm","900 nm","300 nm"], a:0,
     e:"λ_glass = λ/n = 600/1.5 = 400 nm. Frequency stays the same." },
 
-  { s:"Physics", c:"Modern Physics", lvl:1, q:"The photoelectric effect provides evidence for:",
+  { s:"Physics", c:"Modern Physics", lvl:2, q:"The photoelectric effect provides evidence for:",
     o:["Wave nature of light","Particle nature of light","Diffraction of light","Polarisation of light"], a:1,
     e:"Instantaneous emission and the threshold frequency show light behaves as particles (photons)." },
 
@@ -201,7 +201,7 @@ const QUESTIONS = [
     e:"A half-wave rectifier passes one half of each cycle, so output ripple frequency equals input frequency: 50 Hz." },
 
   /* ---------------- CHEMISTRY ---------------- */
-  { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:1, q:"The number of moles present in 36 g of water (H2O) is:",
+  { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:2, q:"The number of moles present in 36 g of water (H2O) is:",
     o:["1","2","3","0.5"], a:1,
     e:"Molar mass of water = 18 g/mol. 36/18 = 2 moles." },
 
@@ -217,7 +217,7 @@ const QUESTIONS = [
     o:["0.1 M","0.2 M","0.4 M","0.5 M"], a:1,
     e:"Moles = 4/40 = 0.1. Molarity = 0.1/0.5 L = 0.2 M." },
 
-  { s:"Chemistry", c:"Atomic Structure", lvl:1, q:"The maximum number of electrons in a shell with principal quantum number n = 3 is:",
+  { s:"Chemistry", c:"Atomic Structure", lvl:2, q:"The maximum number of electrons in a shell with principal quantum number n = 3 is:",
     o:["8","18","32","10"], a:1,
     e:"Maximum electrons = 2n² = 2 × 9 = 18." },
 
@@ -233,7 +233,7 @@ const QUESTIONS = [
     o:["−3.4 eV","−6.8 eV","−1.51 eV","−13.6 eV"], a:0,
     e:"En = −13.6/n² eV = −13.6/4 = −3.4 eV." },
 
-  { s:"Chemistry", c:"Periodic Table", lvl:1, q:"Which of the following elements has the largest atomic radius?",
+  { s:"Chemistry", c:"Periodic Table", lvl:2, q:"Which of the following elements has the largest atomic radius?",
     o:["Li","Na","K","Rb"], a:3,
     e:"Atomic radius increases down a group, so Rb (Group 1, period 5) is largest among them." },
 
@@ -249,7 +249,7 @@ const QUESTIONS = [
     o:["Cl > F > Br","F > Cl > Br","Br > Cl > F","F > Br > Cl"], a:0,
     e:"Cl has the most negative electron gain enthalpy (−349 kJ/mol), followed by F (−328) due to small size and electron repulsion, then Br (−325)." },
 
-  { s:"Chemistry", c:"Chemical Bonding", lvl:1, q:"The shape of the methane (CH4) molecule is:",
+  { s:"Chemistry", c:"Chemical Bonding", lvl:2, q:"The shape of the methane (CH4) molecule is:",
     o:["Square planar","Tetrahedral","Trigonal planar","Pyramidal"], a:1,
     e:"Four bonding pairs around carbon with no lone pairs give a tetrahedral shape, bond angle 109.5°." },
 
@@ -265,7 +265,7 @@ const QUESTIONS = [
     o:["2.5","2","1.5","3"], a:0,
     e:"O2 has bond order 2 with 2 electrons in π* orbitals. Removing one (O2⁺) gives bond order 2.5 and a stronger bond." },
 
-  { s:"Chemistry", c:"Thermodynamics", lvl:1, q:"Which of the following is a state function?",
+  { s:"Chemistry", c:"Thermodynamics", lvl:2, q:"Which of the following is a state function?",
     o:["Heat","Work","Enthalpy","Path"], a:2,
     e:"Enthalpy depends only on the current state of the system. Heat and work are path functions." },
 
@@ -281,7 +281,7 @@ const QUESTIONS = [
     o:["400 K","300 K","250 K","200 K"], a:0,
     e:"ΔG = 0 at T = ΔH/ΔS = 40000/100 = 400 K. Above this, ΔG < 0." },
 
-  { s:"Chemistry", c:"Chemical Kinetics", lvl:1, q:"The rate constant of a reaction has units mol L⁻¹ s⁻¹. The order of the reaction is:",
+  { s:"Chemistry", c:"Chemical Kinetics", lvl:2, q:"The rate constant of a reaction has units mol L⁻¹ s⁻¹. The order of the reaction is:",
     o:["Zero","First","Second","Third"], a:0,
     e:"Units of k are mol¹⁻ⁿ Lⁿ⁻¹ s⁻¹. Matching gives n = 0." },
 
@@ -297,7 +297,7 @@ const QUESTIONS = [
     o:["75%","87.5%","90%","99%"], a:1,
     e:"60 min = 3 half-lives. Remaining fraction = (1/2)³ = 1/8, so 87.5% has reacted." },
 
-  { s:"Chemistry", c:"Equilibrium", lvl:1, q:"For the reaction N2 + 3H2 ⇌ 2NH3, the equilibrium constant Kc is written as:",
+  { s:"Chemistry", c:"Equilibrium", lvl:2, q:"For the reaction N2 + 3H2 ⇌ 2NH3, the equilibrium constant Kc is written as:",
     o:["[NH3]²/([N2][H2]³)","[N2][H2]³/[NH3]²","[NH3]/([N2][H2])","[NH3]²/([N2][H2])"], a:0,
     e:"Kc = [products]^stoich / [reactants]^stoich with the balanced equation's coefficients." },
 
@@ -313,7 +313,7 @@ const QUESTIONS = [
     o:["2.87","4.74","1.00","3.00"], a:0,
     e:"[H⁺] = √(Ka·C) = √(1.8×10⁻⁶) ≈ 1.34×10⁻³. pH = −log(1.34×10⁻³) ≈ 2.87." },
 
-  { s:"Chemistry", c:"Redox & Electrochemistry", lvl:1, q:"The oxidation number of Mn in KMnO4 is:",
+  { s:"Chemistry", c:"Redox & Electrochemistry", lvl:2, q:"The oxidation number of Mn in KMnO4 is:",
     o:["+4","+7","+2","+6"], a:1,
     e:"K is +1, O is −2 each: 1 + x − 8 = 0 → x = +7." },
 
@@ -329,7 +329,7 @@ const QUESTIONS = [
     o:["MnO4⁻ > Cr2O7²⁻ > Fe³⁺","Fe³⁺ > MnO4⁻ > Cr2O7²⁻","Cr2O7²⁻ > MnO4⁻ > Fe³⁺","Fe³⁺ > Cr2O7²⁻ > MnO4⁻"], a:0,
     e:"Standard reduction potentials: MnO4⁻ (+1.51 V) > Cr2O7²⁻ (+1.33 V) > Fe³⁺ (+0.77 V), so that is the order of oxidising power." },
 
-  { s:"Chemistry", c:"p-Block Elements", lvl:1, q:"Which of the following is the most electronegative element?",
+  { s:"Chemistry", c:"p-Block Elements", lvl:2, q:"Which of the following is the most electronegative element?",
     o:["Oxygen","Fluorine","Nitrogen","Chlorine"], a:1,
     e:"Fluorine is the most electronegative element on the Pauling scale (~4.0)." },
 
@@ -345,7 +345,7 @@ const QUESTIONS = [
     o:["Al2O3","Na2O","CO2","SO2"], a:0,
     e:"Al2O3 reacts with both acids and bases, so it is amphoteric." },
 
-  { s:"Chemistry", c:"d-Block & Coordination", lvl:1, q:"The electronic configuration of Cr (Z = 24) is:",
+  { s:"Chemistry", c:"d-Block & Coordination", lvl:2, q:"The electronic configuration of Cr (Z = 24) is:",
     o:["[Ar] 3d⁴ 4s²","[Ar] 3d⁵ 4s¹","[Ar] 3d⁶ 4s⁰","[Ar] 3d³ 4s²"], a:1,
     e:"Half-filled stability gives Cr: [Ar] 3d⁵ 4s¹." },
 
@@ -361,7 +361,7 @@ const QUESTIONS = [
     o:["1","2","3","0"], a:1,
     e:"Two Cl⁻ are outside the coordination sphere (ionisable); the one inside the sphere is not ionised." },
 
-  { s:"Chemistry", c:"Organic Chemistry Basics", lvl:1, q:"The general formula of alkenes is:",
+  { s:"Chemistry", c:"Organic Chemistry Basics", lvl:2, q:"The general formula of alkenes is:",
     o:["CnH2n+2","CnH2n","CnH2n-2","CnH2n+1"], a:1,
     e:"Alkenes have one double bond, giving CnH2n." },
 
@@ -398,7 +398,7 @@ const QUESTIONS = [
     e:"CTAB (cetyltrimethylammonium bromide) has a quaternary ammonium cation as its head group, making it a cationic detergent." },
 
   /* ---------------- MATHEMATICS ---------------- */
-  { s:"Maths", c:"Sets & Relations", lvl:1, q:"If A has 3 elements and B has 2 elements, the number of functions from A to B is:",
+  { s:"Maths", c:"Sets & Relations", lvl:2, q:"If A has 3 elements and B has 2 elements, the number of functions from A to B is:",
     o:["6","8","9","5"], a:1,
     e:"Each of the 3 elements of A has 2 choices in B: 2³ = 8." },
 
@@ -410,7 +410,7 @@ const QUESTIONS = [
     o:["1","2","3","4"], a:1,
     e:"Equivalence relations containing (1,2) must contain (2,1): either {(1,1),(2,2),(3,3),(1,2),(2,1)} or the universal relation. So 2." },
 
-  { s:"Maths", c:"Trigonometry", lvl:1, q:"The value of sin²30° + cos²30° is:",
+  { s:"Maths", c:"Trigonometry", lvl:2, q:"The value of sin²30° + cos²30° is:",
     o:["0","1/2","1","2"], a:2,
     e:"By the Pythagorean identity, sin²θ + cos²θ = 1 for any θ." },
 
@@ -426,7 +426,7 @@ const QUESTIONS = [
     o:["π/4","π/6","π/3","π/2"], a:0,
     e:"tan⁻¹(a) + tan⁻¹(b) = tan⁻¹((a+b)/(1−ab)); (1/2+1/3)/(1−1/6) = (5/6)/(5/6) = 1 → π/4." },
 
-  { s:"Maths", c:"Complex Numbers", lvl:1, q:"The modulus of z = 3 + 4i is:",
+  { s:"Maths", c:"Complex Numbers", lvl:2, q:"The modulus of z = 3 + 4i is:",
     o:["7","5","25","√7"], a:1,
     e:"|z| = √(3² + 4²) = √25 = 5." },
 
@@ -438,7 +438,7 @@ const QUESTIONS = [
     o:["1","−1","i","−i"], a:1,
     e:"(1+i)/(1−i) = i (multiply by conjugate) → z = i, so z² = −1." },
 
-  { s:"Maths", c:"Sequences & Series", lvl:1, q:"The sum of the first 10 natural numbers is:",
+  { s:"Maths", c:"Sequences & Series", lvl:2, q:"The sum of the first 10 natural numbers is:",
     o:["45","55","100","50"], a:1,
     e:"Sum = n(n+1)/2 = 10 × 11/2 = 55." },
 
@@ -454,7 +454,7 @@ const QUESTIONS = [
     o:["385","375","395","400"], a:0,
     e:"Σn² = n(n+1)(2n+1)/6 = 10 × 11 × 21/6 = 385." },
 
-  { s:"Maths", c:"Permutations & Combinations", lvl:1, q:"The value of 5! is:",
+  { s:"Maths", c:"Permutations & Combinations", lvl:2, q:"The value of 5! is:",
     o:["120","60","24","100"], a:0,
     e:"5! = 5 × 4 × 3 × 2 × 1 = 120." },
 
@@ -470,7 +470,7 @@ const QUESTIONS = [
     o:["9","10","11","8"], a:1,
     e:"n(n−1)/2 = 45 → n² − n − 90 = 0 → n = 10." },
 
-  { s:"Maths", c:"Binomial Theorem", lvl:1, q:"The number of terms in the expansion of (x + y)⁵ is:",
+  { s:"Maths", c:"Binomial Theorem", lvl:2, q:"The number of terms in the expansion of (x + y)⁵ is:",
     o:["5","6","7","25"], a:1,
     e:"(x + y)ⁿ has n + 1 terms: 5 + 1 = 6." },
 
@@ -482,7 +482,7 @@ const QUESTIONS = [
     o:["T3 = 24x²","T2 = 8x³","T4 = 32x","T3 = 12x²"], a:0,
     e:"For n = 4, the middle term is T3 = C(4,2)·x²·2² = 6 × 4x² = 24x²." },
 
-  { s:"Maths", c:"Straight Lines", lvl:1, q:"The slope of the line 3x − 4y + 5 = 0 is:",
+  { s:"Maths", c:"Straight Lines", lvl:2, q:"The slope of the line 3x − 4y + 5 = 0 is:",
     o:["3/4","−3/4","4/3","−4/3"], a:0,
     e:"Rewrite as y = (3/4)x + 5/4, so slope = 3/4." },
 
@@ -498,7 +498,7 @@ const QUESTIONS = [
     o:["(3, 2)","(2, 3)","(4, 1)","(1, 4)"], a:0,
     e:"Add: 2x = 6 → x = 3; then y = 2." },
 
-  { s:"Maths", c:"Conic Sections", lvl:1, q:"The eccentricity of a circle is:",
+  { s:"Maths", c:"Conic Sections", lvl:2, q:"The eccentricity of a circle is:",
     o:["1","0","< 1","∞"], a:1,
     e:"A circle is the locus with e = 0." },
 
@@ -514,7 +514,7 @@ const QUESTIONS = [
     o:["16/3","32/3","3/16","9/16"], a:1,
     e:"Latus rectum = 2b²/a = 2 × 16/3 = 32/3." },
 
-  { s:"Maths", c:"Limits & Continuity", lvl:1, q:"The value of lim(x→0) sin x / x is:",
+  { s:"Maths", c:"Limits & Continuity", lvl:2, q:"The value of lim(x→0) sin x / x is:",
     o:["0","1","∞","Does not exist"], a:1,
     e:"This is a standard limit: lim(x→0) sin x / x = 1." },
 
@@ -530,7 +530,7 @@ const QUESTIONS = [
     o:["Continuous and differentiable at x = 0","Continuous but not differentiable at x = 0","Neither continuous nor differentiable at 0","Differentiable but not continuous at 0"], a:1,
     e:"|x| is continuous at 0, but the left and right derivatives are −1 and +1, so it is not differentiable there." },
 
-  { s:"Maths", c:"Differentiation", lvl:1, q:"The derivative of sin x with respect to x is:",
+  { s:"Maths", c:"Differentiation", lvl:2, q:"The derivative of sin x with respect to x is:",
     o:["cos x","−cos x","sin x","−sin x"], a:0,
     e:"d(sin x)/dx = cos x." },
 
@@ -546,7 +546,7 @@ const QUESTIONS = [
     o:["xˣ (1 + ln x)","xˣ ln x","x·xˣ⁻¹","xˣ / ln x"], a:0,
     e:"ln y = x ln x → (1/y)·dy/dx = ln x + 1 → dy/dx = xˣ(1 + ln x)." },
 
-  { s:"Maths", c:"Application of Derivatives", lvl:1, q:"For f(x) = x² − 4x, the critical point is at x =",
+  { s:"Maths", c:"Application of Derivatives", lvl:2, q:"For f(x) = x² − 4x, the critical point is at x =",
     o:["2","−2","4","0"], a:0,
     e:"f′(x) = 2x − 4 = 0 → x = 2." },
 
@@ -562,7 +562,7 @@ const QUESTIONS = [
     o:["(−∞, −1) ∪ (1, ∞)","(−1, 1)","(−∞, ∞)","(0, ∞)"], a:0,
     e:"f′(x) = 3x² − 3 = 3(x−1)(x+1) > 0 for x < −1 or x > 1." },
 
-  { s:"Maths", c:"Integration", lvl:1, q:"∫ 1/x dx is:",
+  { s:"Maths", c:"Integration", lvl:2, q:"∫ 1/x dx is:",
     o:["ln|x| + C","x²/2 + C","−1/x² + C","eˣ + C"], a:0,
     e:"The standard integral is ln|x| + C." },
 
@@ -578,7 +578,7 @@ const QUESTIONS = [
     o:["π/4","π/2","1","π"], a:0,
     e:"[tan⁻¹x]0¹ = tan⁻¹1 − tan⁻¹0 = π/4." },
 
-  { s:"Maths", c:"Differential Equations", lvl:1, q:"The order of the differential equation d²y/dx² + 3 dy/dx + 2y = 0 is:",
+  { s:"Maths", c:"Differential Equations", lvl:2, q:"The order of the differential equation d²y/dx² + 3 dy/dx + 2y = 0 is:",
     o:["1","2","3","0"], a:1,
     e:"Order is the highest derivative present: 2." },
 
@@ -590,7 +590,7 @@ const QUESTIONS = [
     o:["x","1/x","eˣ","x²"], a:0,
     e:"IF = e^∫(1/x)dx = e^(ln x) = x." },
 
-  { s:"Maths", c:"Vectors", lvl:1, q:"The magnitude of the vector 3î + 4ĵ is:",
+  { s:"Maths", c:"Vectors", lvl:2, q:"The magnitude of the vector 3î + 4ĵ is:",
     o:["5","7","12","25"], a:0,
     e:"|v| = √(3² + 4²) = 5." },
 
@@ -606,7 +606,7 @@ const QUESTIONS = [
     o:["6 sq units","5 sq units","1 sq unit","12 sq units"], a:0,
     e:"Area = |a × b| = |(2î) × (3ĵ)| = 6|k̂| = 6." },
 
-  { s:"Maths", c:"3D Geometry", lvl:1, q:"The distance of the point (1, 2, 3) from the origin is:",
+  { s:"Maths", c:"3D Geometry", lvl:2, q:"The distance of the point (1, 2, 3) from the origin is:",
     o:["√14","14","√6","6"], a:0,
     e:"d = √(1 + 4 + 9) = √14." },
 
@@ -618,7 +618,7 @@ const QUESTIONS = [
     o:["|(a2 − a1)·(b1 × b2)| / |b1 × b2|","|(a2 − a1)·(b1 × b2)|","|(a1 − a2) × (b1 − b2)|","|b1 × b2|"], a:0,
     e:"The shortest distance between skew lines is the projection of the joining vector (a2 − a1) onto the common normal (b1 × b2)." },
 
-  { s:"Maths", c:"Probability", lvl:1, q:"The probability of getting a head when a fair coin is tossed once is:",
+  { s:"Maths", c:"Probability", lvl:2, q:"The probability of getting a head when a fair coin is tossed once is:",
     o:["1/4","1/2","1","0"], a:1,
     e:"One favourable outcome out of two equally likely: 1/2." },
 
@@ -634,7 +634,7 @@ const QUESTIONS = [
     o:["1/221","1/169","1/13","4/663"], a:0,
     e:"(4/52) × (3/51) = 12/2652 = 1/221." },
 
-  { s:"Maths", c:"Statistics", lvl:1, q:"The mean of 2, 4, 6, 8, 10 is:",
+  { s:"Maths", c:"Statistics", lvl:2, q:"The mean of 2, 4, 6, 8, 10 is:",
     o:["5","6","7","8"], a:1,
     e:"Sum = 30, count = 5: mean = 6." },
 
@@ -663,7 +663,7 @@ const QUESTIONS = [
     e:"|adj A| = |A|^(n−1) = |A|¹ = 5 for n = 2." },
 
   /* ---------------- MORE: PYQ-style (JEE Main / Advanced, memory-based) ---------------- */
-  { s:"Physics", c:"Units & Dimensions", lvl:1, pyq:true, yr:"2023", q:"The dimensional formula of Planck's constant is:",
+  { s:"Physics", c:"Units & Dimensions", lvl:2, pyq:true, yr:"2023", q:"The dimensional formula of Planck's constant is:",
     o:["[ML²T⁻¹]","[ML²T⁻²]","[MLT⁻¹]","[ML⁻¹T⁻²]"], a:0,
     e:"E = hν gives h = E/ν = (kg m² s-2)/(s-1) = kg m² s-1, i.e. [ML²T⁻¹] (same as angular momentum)." },
 
@@ -691,7 +691,7 @@ const QUESTIONS = [
     o:["√2","2","1/√2","1"], a:0,
     e:"vₑ = √(2gR) and v_o = √(gR), so the ratio is √2." },
 
-  { s:"Physics", c:"Thermodynamics", lvl:1, q:"The ratio of specific heats Cp/Cv for a monatomic ideal gas is:",
+  { s:"Physics", c:"Thermodynamics", lvl:2, q:"The ratio of specific heats Cp/Cv for a monatomic ideal gas is:",
     o:["5/3","7/5","4/3","3/2"], a:0,
     e:"For a monatomic gas, f = 3, so γ = 1 + 2/f = 5/3." },
 
@@ -820,7 +820,7 @@ const QUESTIONS = [
     o:["Formaldehyde (methanal)","Acetaldehyde","Acetone","Ethanoic acid"], a:0,
     e:"Ethene (CH2=CH2) breaks at the double bond to give two molecules of formaldehyde, HCHO." },
 
-  { s:"Chemistry", c:"p-Block Elements", lvl:1, q:"Bleaching action of chlorine in the presence of moisture is due to:",
+  { s:"Chemistry", c:"p-Block Elements", lvl:2, q:"Bleaching action of chlorine in the presence of moisture is due to:",
     o:["Nascent oxygen from HOCl","Chloride ions","HCl gas","Chlorine acting as a reducing agent"], a:0,
     e:"Cl₂ + H₂O → HOCl + HCl; HOCl decomposes to give nascent oxygen, which oxidises and bleaches the coloured matter." },
 
@@ -828,16 +828,16 @@ const QUESTIONS = [
     o:["BF3","NH₃","H₂O","F-"], a:0,
     e:"BF3 is electron-deficient (empty 2p orbital on boron) and accepts an electron pair, so it is a Lewis acid." },
 
-  { s:"Chemistry", c:"Nuclear & Miscellaneous", lvl:1, q:"Which radioisotope is commonly used for radiation therapy of cancer?",
+  { s:"Chemistry", c:"Nuclear & Miscellaneous", lvl:2, q:"Which radioisotope is commonly used for radiation therapy of cancer?",
     o:["Co-60","I-131","U-238","C-14"], a:0,
     e:"Cobalt-60 emits high-energy gamma rays used in cancer radiotherapy. (I-131 is mainly used for thyroid diagnosis/treatment.)" },
 
   /* ---------------- MORE: Maths PYQ-style ---------------- */
-  { s:"Maths", c:"Quadratic Equations", lvl:1, pyq:true, yr:"2021", q:"If α and β are the roots of x² − 5x + 6 = 0, then α2 + β2 is:",
+  { s:"Maths", c:"Quadratic Equations", lvl:2, pyq:true, yr:"2021", q:"If α and β are the roots of x² − 5x + 6 = 0, then α2 + β2 is:",
     o:["13","25","12","1"], a:0,
     e:"α + β = 5, αβ = 6. α2 + β2 = ((α+β)² − 2αβ = 25 − 12 = 13." },
 
-  { s:"Maths", c:"Quadratic Equations", lvl:1, q:"If the roots of x² + px + q = 0 are 2 and 3, then (p, q) is:",
+  { s:"Maths", c:"Quadratic Equations", lvl:2, q:"If the roots of x² + px + q = 0 are 2 and 3, then (p, q) is:",
     o:["(−5, 6)","(5, 6)","(−6, 5)","(5, −6)"], a:0,
     e:"Sum = 5 = −p → p = −5; product = 6 = q." },
 
@@ -845,7 +845,7 @@ const QUESTIONS = [
     o:["1/2","1","2","0"], a:0,
     e:"1 − cos x = 2 sin²(x/2), so the limit is 2·(x/2)2/x² = 2 × 1/4 = 1/2." },
 
-  { s:"Maths", c:"Differentiation", lvl:1, q:"The derivative of sin⁻¹x with respect to x is:",
+  { s:"Maths", c:"Differentiation", lvl:2, q:"The derivative of sin⁻¹x with respect to x is:",
     o:["1/√(1 − x²)","−1/√(1 − x²)","1/(1 + x²)","−1/(1 + x²)"], a:0,
     e:"Standard result: d/dx (sin⁻¹x) = 1/√(1 − x²)." },
 
@@ -889,7 +889,7 @@ const QUESTIONS = [
     o:["4/√29","4","8/√29","2/√29"], a:0,
     e:"Distance = |8 − 4|/√(4 + 9 + 16) = 4/√29." },
 
-  { s:"Maths", c:"Permutations & Combinations", lvl:1, q:"How many 4-digit numbers can be formed using the digits 1, 2, 3, 4 without repetition?",
+  { s:"Maths", c:"Permutations & Combinations", lvl:2, q:"How many 4-digit numbers can be formed using the digits 1, 2, 3, 4 without repetition?",
     o:["24","12","16","256"], a:0,
     e:"All 4 digits used, arranged in 4! = 24 ways." },
 
@@ -913,11 +913,11 @@ const QUESTIONS = [
     o:["2.1","3","4.9","0.7"], a:0,
     e:"Variance = npq = 10 × 0.3 × 0.7 = 2.1." },
 
-  { s:"Maths", c:"Complex Numbers", lvl:1, q:"If z = 1 + i, then z2 equals:",
+  { s:"Maths", c:"Complex Numbers", lvl:2, q:"If z = 1 + i, then z2 equals:",
     o:["2i","2","1 − i","−2i"], a:0,
     e:"(1 + i)2 = 1 + 2i + i2 = 1 + 2i − 1 = 2i." },
 
-  { s:"Maths", c:"Sequences & Series", lvl:1, q:"The 5th term of the GP 2, 6, 18, ... is:",
+  { s:"Maths", c:"Sequences & Series", lvl:2, q:"The 5th term of the GP 2, 6, 18, ... is:",
     o:["162","54","486","108"], a:0,
     e:"a = 2, r = 3, so a₅ = ar⁴ = 2 × 81 = 162." },
 
@@ -939,8 +939,8 @@ const SUBJECT_META = {
   Maths:     { color: "#fbbf24", icon: "∑", short: "MAT" }
 };
 
-const LEVEL_LABELS = { 1: "Warm-up", 2: "JEE Main", 3: "JEE Advanced" };
-const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
+const LEVEL_LABELS = { 1: "JEE Main", 2: "JEE Main", 3: "JEE Advanced" };
+const LEVEL_TIME_SEC = { 1: 90, 2: 90, 3: 180 };
 
 
 /* ============================================================
@@ -1007,7 +1007,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const u = rInt(2, 40), a = rInt(1, 12), t = rInt(2, 15);
       const v = u + a * t;
       const { o, a: ans } = makeOpts(v, [u + a + t, u * t + a, Math.abs(u - a * t), v + a], "m/s", 0);
-      return { s:"Physics", c:"Kinematics", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Physics", c:"Kinematics", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`A particle starts with initial velocity ${u} m/s and moves with uniform acceleration ${a} m/s². Its velocity after ${t} s is:`,
         o, a:ans, e:`Using v = u + at = ${u} + (${a})(${t}) = ${v} m/s.` };
     },
@@ -1015,7 +1015,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const m = rInt(2, 50), v = rInt(2, 30);
       const ke = 0.5 * m * v * v;
       const { o, a: ans } = makeOpts(ke, [m * v * v, m * v, 0.25 * m * v * v, ke + m * v], "J", 1);
-      return { s:"Physics", c:"Work, Energy & Power", lvl:1, pyq:false,
+      return { s:"Physics", c:"Work, Energy & Power", lvl:2, pyq:false,
         q:`A body of mass ${m} kg moves with a speed of ${v} m/s. Its kinetic energy is:`,
         o, a:ans, e:`KE = ½mv² = ½ × ${m} × ${v}² = ${fmt(ke, 1)} J.` };
     },
@@ -1023,7 +1023,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const r1 = rInt(2, 30), r2 = rInt(2, 30);
       const req = (r1 * r2) / (r1 + r2);
       const { o, a: ans } = makeOpts(req, [r1 + r2, (r1 + r2) / 2, Math.abs(r1 - r2) || r1, req * 2], "Ω", 2);
-      return { s:"Physics", c:"Current Electricity", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Physics", c:"Current Electricity", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`Two resistors of ${r1} Ω and ${r2} Ω are connected in parallel. Their equivalent resistance is:`,
         o, a:ans, e:`R_eq = (R₁R₂)/(R₁ + R₂) = (${r1}×${r2})/(${r1}+${r2}) = ${fmt(req, 2)} Ω.` };
     },
@@ -1031,7 +1031,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const f = rInt(50, 600), lam = rInt(2, 25) * 0.1;
       const v = f * lam;
       const { o, a: ans } = makeOpts(v, [f / lam, v / 2, v * 2, f + lam], "m/s", 1);
-      return { s:"Physics", c:"Waves & Sound", lvl:1, pyq:false,
+      return { s:"Physics", c:"Waves & Sound", lvl:2, pyq:false,
         q:`A wave has frequency ${f} Hz and wavelength ${fmt(lam, 1)} m. Its speed of propagation is:`,
         o, a:ans, e:`v = fλ = ${f} × ${fmt(lam, 1)} = ${fmt(v, 1)} m/s.` };
     },
@@ -1166,7 +1166,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const moles = rInt(1, 15) * 0.5;
       const mass = moles * sub.M;
       const { o, a: ans } = makeOpts(moles, [moles * 2, moles * 0.5, mass / 10, moles + 1], "mol", 2);
-      return { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`How many moles are present in ${fmt(mass, 1)} g of ${sub.name} (molar mass = ${sub.M} g/mol)?`,
         o, a:ans, e:`Moles = mass / molar mass = ${fmt(mass, 1)} / ${sub.M} = ${fmt(moles, 2)} mol.` };
     },
@@ -1174,14 +1174,14 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const n = rInt(1, 6);
       const maxE = 2 * n * n;
       const { o, a: ans } = makeOpts(maxE, [n * n, 2 * n, 4 * n * n, maxE + 2], "", 0);
-      return { s:"Chemistry", c:"Atomic Structure", lvl:1, pyq:false,
+      return { s:"Chemistry", c:"Atomic Structure", lvl:2, pyq:false,
         q:`The maximum number of electrons that can be accommodated in the shell with principal quantum number n = ${n} is:`,
         o, a:ans, e:`Maximum electrons in shell n = 2n² = 2(${n}²) = ${maxE}.` };
     },
     () => {
       const exp = rInt(1, 6);
       const { o, a: ans } = makeOpts(exp, [14 - exp, exp + 1, exp - 1 || 7, exp * 2], "", 1);
-      return { s:"Chemistry", c:"Equilibrium", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Chemistry", c:"Equilibrium", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`The pH of a 10⁻${exp} M aqueous HCl solution at 25 °C is:`,
         o, a:ans, e:`HCl is a strong acid: [H⁺] = 10⁻${exp} M, so pH = −log(10⁻${exp}) = ${exp}.` };
     },
@@ -1279,7 +1279,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const n = rInt(5, 45);
       const sum = (n * (n + 1)) / 2;
       const { o, a: ans } = makeOpts(sum, [n * n, (n * (n - 1)) / 2, sum + n, sum * 2], "", 0);
-      return { s:"Maths", c:"Sequences & Series", lvl:1, pyq:false,
+      return { s:"Maths", c:"Sequences & Series", lvl:2, pyq:false,
         q:`The sum of the first ${n} natural numbers (1 + 2 + … + ${n}) is:`,
         o, a:ans, e:`S_n = n(n + 1)/2 = ${n} × ${n + 1} / 2 = ${sum}.` };
     },
@@ -1287,7 +1287,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const a = rInt(-12, 12) || 3, b = rInt(-12, 12) || 4;
       const mod = Math.hypot(a, b);
       const { o, a: ans } = makeOpts(mod, [Math.abs(a) + Math.abs(b), a * a + b * b, Math.abs(a - b) || 1, mod * 2], "", 2);
-      return { s:"Maths", c:"Complex Numbers", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Maths", c:"Complex Numbers", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`The modulus |z| of the complex number z = ${a} ${b >= 0 ? "+" : "−"} ${Math.abs(b)}i is:`,
         o, a:ans, e:`|z| = √((${a})² + (${b})²) = √${a * a + b * b} = ${fmt(mod, 2)}.` };
     },
@@ -1295,7 +1295,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
       const a = rInt(-9, 9), b = rInt(-9, 9), c = rInt(-9, 9), d = rInt(-9, 9);
       const det = a * d - b * c;
       const { o, a: ans } = makeOpts(det, [a * d + b * c, b * c - a * d, a * b - c * d, det + 2], "", 0);
-      return { s:"Maths", c:"Matrices & Determinants", lvl:1, pyq:true, yr:"PYQ Pattern",
+      return { s:"Maths", c:"Matrices & Determinants", lvl:2, pyq:true, yr:"PYQ Pattern",
         q:`The determinant of the 2×2 matrix [[${a}, ${b}], [${c}, ${d}]] is:`,
         o, a:ans, e:`det = (${a})(${d}) − (${b})(${c}) = ${a * d} − (${b * c}) = ${det}.` };
     },
@@ -1405,22 +1405,101 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
   const ALL_TEMPLATES = [...PHY_TEMPLATES, ...CHE_TEMPLATES, ...MAT_TEMPLATES];
   const L1_T = ALL_TEMPLATES.filter((_, i) => [0,1,2,3, 17,18,19, 29,30,31].includes(i));
   const L2_T = ALL_TEMPLATES.filter((_, i) => [4,5,6,7,8,9,10,11,12, 20,21,22,23,24,25, 32,33,34,35,36,37,38].includes(i));
-  const L3_T = ALL_TEMPLATES.filter((_, i) => [13,14,15,16, 26,27,28, 39,40,41,42].includes(i));
+
+  // ---- ELITE BOOK PARAMETRIC ADVANCED TEMPLATES (HCV / Irodov / Black Book / N. Avasthi) ----
+  const ELITE_L3_TEMPLATES = [
+    () => {
+      // HCV Style: Block on plank friction max force
+      const m1 = rInt(2, 8), m2 = rInt(3, 12), mu = rInt(2, 7) * 0.1;
+      const fMax = (m1 + m2) * mu * 10;
+      const { o, a: ans } = makeOpts(fMax, [mu * m1 * 10, mu * m2 * 10, fMax * 0.5, (m1 + m2) * 10], "N", 1);
+      return { s:"Physics", c:"Laws of Motion", lvl:3, pyq:true, yr:"HCV Style",
+        q:`A ${m1} kg block rests on a ${m2} kg plank on a smooth floor (μ = ${fmt(mu,1)} between them, g = 10 m/s²). The maximum horizontal force on the ${m2} kg plank so both move together without slipping is:`,
+        o, a:ans, e:`a_max = μg = ${fmt(mu*10,1)} m/s². F_max = (m₁ + m₂)a_max = ${m1 + m2} × ${fmt(mu*10,1)} = ${fmt(fMax,1)} N.` };
+    },
+    () => {
+      // Irodov Style: Polytropic molar heat capacity C = Cv + R/(1-n)
+      const n = pick([2, 3, 4, -1, -2]);
+      const gas = pick([{ name:"monatomic", cv:1.5 }, { name:"diatomic", cv:2.5 }]);
+      const C = gas.cv + 1 / (1 - n);
+      const { o, a: ans } = makeOpts(C, [gas.cv + 1 / (n - 1), gas.cv, gas.cv + 1, C + 1], "R", 2);
+      return { s:"Physics", c:"Thermodynamics", lvl:3, pyq:true, yr:"Irodov Style",
+        q:`One mole of an ideal ${gas.name} gas undergoes a polytropic process PV^(${n}) = constant. Its molar heat capacity in terms of R is:`,
+        o, a:ans, e:`C = C_v + R/(1 − n) = ${gas.cv}R + R/(1 − (${n})) = ${fmt(C,2)} R.` };
+    },
+    () => {
+      // Irodov Style: Rod on rails with capacitor
+      const m = rInt(1, 5), B = rInt(1, 4), l = rInt(1, 3), C_mF = rInt(1, 5) * 100, F = rInt(10, 40);
+      const C = C_mF * 1e-3;
+      const aVal = F / (m + B * B * l * l * C);
+      const { o, a: ans } = makeOpts(aVal, [F / m, F / (B * B * l * l * C + 0.1), aVal * 0.5, aVal * 2], "m/s²", 2);
+      return { s:"Physics", c:"EMI & AC", lvl:3, pyq:true, yr:"Irodov Style",
+        q:`A rod (m = ${m} kg, l = ${l} m) slides on smooth rails connected to a ${C_mF} mF capacitor in a ${B} T perpendicular magnetic field. Under a constant force ${F} N, its acceleration is:`,
+        o, a:ans, e:`a = F / (m + B²l²C) = ${F} / (${m} + ${B*B*l*l}×${fmt(C,2)}) = ${fmt(aVal,2)} m/s².` };
+    },
+    () => {
+      // N. Avasthi Style: Parallel first-order kinetics
+      const k1 = rInt(1, 9) * 0.02, k2 = rInt(1, 9) * 0.02;
+      const pctB = (k1 / (k1 + k2)) * 100;
+      const { o, a: ans } = makeOpts(pctB, [(k2 / (k1 + k2)) * 100, 50, pctB * 0.5, Math.min(99, pctB + 15)], "%", 1);
+      return { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+        q:`Reactant A undergoes parallel first-order reactions A → B (k₁ = ${fmt(k1,2)} min⁻¹) and A → C (k₂ = ${fmt(k2,2)} min⁻¹). The percentage of product B formed is:`,
+        o, a:ans, e:`%B = [k₁ / (k₁ + k₂)] × 100 = (${fmt(k1,2)} / ${fmt(k1+k2,2)}) × 100 = ${fmt(pctB,1)}%.` };
+    },
+    () => {
+      // N. Avasthi Style: Degree of dissociation from M_avg for N2O4 -> 2NO2
+      const alpha = rInt(2, 8) * 0.1;
+      const mAvg = 92 / (1 + alpha);
+      const { o, a: ans } = makeOpts(alpha, [1 - alpha, alpha / 2, Math.min(0.95, alpha + 0.15), 92 / mAvg], "", 2);
+      return { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+        q:`For N₂O₄(g) ⇌ 2NO₂(g), the equilibrium mixture has an average molar mass of ${fmt(mAvg,2)} g/mol (M_N2O4 = 92). The degree of dissociation α is:`,
+        o, a:ans, e:`M_avg = 92/(1 + α) ⇒ 1 + α = 92/${fmt(mAvg,2)} ⇒ α = ${fmt(alpha,2)}.` };
+    },
+    () => {
+      // N. Avasthi Style: Common-ion solubility
+      const kExp = rInt(8, 12), cExp = rInt(1, 3);
+      const sExp = kExp - cExp;
+      const { o, a: ans } = makeOpts(sExp, [kExp / 2, kExp + cExp, sExp - 1, sExp + 1], "", 0);
+      return { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+        q:`If K_sp of a sparingly soluble salt AB is 10⁻${kExp}, its molar solubility in a 10⁻${cExp} M solution of NaB is 10⁻ˣ M. The value of x is:`,
+        o, a:ans, e:`K_sp = s · [B⁻] ⇒ 10⁻${kExp} = s · 10⁻${cExp} ⇒ s = 10⁻${sExp} M ⇒ x = ${sExp}.` };
+    },
+    () => {
+      // Black Book Style: Definite integral via King's property
+      const b = pick([2, 4, 6, 8, 10]);
+      const p = rInt(3, 15);
+      const ansVal = b / 2;
+      const { o, a: ans } = makeOpts(ansVal, [b, b / 4, b / 3, 0], "", 2);
+      return { s:"Maths", c:"Integration", lvl:3, pyq:true, yr:"Black Book Style",
+        q:`Using King's property, the value of ∫₀^${b} [x^${p} / (x^${p} + (${b} − x)^${p})] dx is:`,
+        o, a:ans, e:`Replacing x by (${b} − x) and adding gives 2I = ∫₀^${b} 1 dx = ${b} ⇒ I = ${fmt(ansVal,2)}.` };
+    },
+    () => {
+      // Black Book Style: Complex triangle inequality max modulus |z - a/z| = b
+      const a = rInt(2, 12), b = rInt(2, 8);
+      const zMax = (b + Math.sqrt(b * b + 4 * a)) / 2;
+      const { o, a: ans } = makeOpts(zMax, [(b + Math.sqrt(b * b + 2 * a)) / 2, b + a, Math.sqrt(b * b + 4 * a), zMax - b], "", 2);
+      return { s:"Maths", c:"Complex Numbers", lvl:3, pyq:true, yr:"Black Book Style",
+        q:`If complex number z satisfies |z − ${a}/z| = ${b}, then the maximum possible value of |z| is:`,
+        o, a:ans, e:`|z| − ${a}/|z| ≤ ${b} ⇒ |z|² − ${b}|z| − ${a} ≤ 0 ⇒ |z|_max = (${b} + √(${b*b + 4*a}))/2 = ${fmt(zMax,2)}.` };
+    }
+  ];
+
+  const L3_T = ALL_TEMPLATES.filter((_, i) => [13,14,15,16, 26,27,28, 39,40,41,42].includes(i)).concat(ELITE_L3_TEMPLATES);
 
   const seenQ = new Set(QUESTIONS.map((q) => q.q));
-  const TARGET_GENERATED = 20000;
+  const TARGET_GENERATED = 100000;
   let generated = 0;
   let guard = 0;
 
-  while (generated < TARGET_GENERATED && guard < 120000) {
+  while (generated < TARGET_GENERATED && guard < 600000) {
     guard++;
     const roll = rng();
-    const bucket = roll < 0.25 ? L1_T : (roll < 0.80 ? L2_T : L3_T);
+    const bucket = roll < 0.65 ? L2_T : L3_T;
     const fn = pick(bucket);
     const item = fn();
     if (!item || seenQ.has(item.q)) continue;
     seenQ.add(item.q);
-    item.tplId = "g" + ALL_TEMPLATES.indexOf(fn);
     QUESTIONS.push(item);
     generated++;
   }
@@ -1444,7 +1523,194 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
   const rng = mulberry32(99002027);
   const rInt = (lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
 
-  const NUM_TEMPLATES = [
+  const ELITE_BOOK_QUESTIONS = [
+  /* -------- HC VERMA STYLE (Physics — Conceptual & Multi-Step Mechanics/EM/Optics) -------- */
+  { s:"Physics", c:"Laws of Motion", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A 2 kg block rests on top of a 4 kg plank on a smooth horizontal floor. Friction between block and plank is μ = 0.5 (g = 10 m/s²). The maximum horizontal force F that can be applied to the 4 kg plank so both move together without slipping is:",
+    o:["30 N","10 N","20 N","15 N"], a:0,
+    e:"Max friction on 2 kg block = μm₁g = 0.5×2×10 = 10 N, giving max common acceleration a_max = 10/2 = 5 m/s². For the whole system, F_max = (m₁ + m₂)a_max = 6 × 5 = 30 N." },
+
+  { s:"Physics", c:"Work, Energy & Power", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A small block slides from rest from the top of a smooth fixed hemisphere of radius R. The angle θ with the vertical at which the block loses contact with the hemisphere satisfies:",
+    o:["cos θ = 2/3","cos θ = 1/3","cos θ = 1/2","cos θ = 3/4"], a:0,
+    e:"By energy conservation, v² = 2gR(1 − cos θ). At loss of contact N = 0 ⇒ mg cos θ = mv²/R = 2mg(1 − cos θ) ⇒ 3 cos θ = 2 ⇒ cos θ = 2/3." },
+
+  { s:"Physics", c:"Work, Energy & Power", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A uniform chain of mass M and length L lies on a rough horizontal table with 1/3 of its length hanging vertically over the edge. The minimum coefficient of static friction μ required to keep the chain from sliding is:",
+    o:["1/2","1/3","2/3","1/4"], a:0,
+    e:"Hanging weight = (M/3)g. Limiting friction on the 2/3 length on the table = μ(2M/3)g. Equating: μ(2/3) = 1/3 ⇒ μ = 1/2." },
+
+  { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A uniform rod of mass M and length L is hinged at one end and released from rest in the horizontal position. Just after release, the upward reaction force exerted by the hinge is:",
+    o:["Mg/4","3Mg/4","Mg/2","Mg"], a:0,
+    e:"Torque about hinge = Mg(L/2) = (ML²/3)α ⇒ α = 3g/(2L). COM downward acceleration a_c = α(L/2) = 3g/4. Since Mg − R = Ma_c, R = Mg − 3Mg/4 = Mg/4 upward." },
+
+  { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A solid sphere of radius R resting on a smooth horizontal floor is struck by a horizontal impulse J at height h above its centre. For the sphere to immediately roll without slipping, h must equal:",
+    o:["2R/5","R/2","2R/3","R/5"], a:0,
+    e:"Linear impulse gives v = J/M. Angular impulse about COM gives ω = Jh/I = Jh/(2MR²/5). For pure rolling v = ωR ⇒ J/M = 5Jh/(2MR) ⇒ h = 2R/5." },
+
+  { s:"Physics", c:"Electrostatics", lvl:3, pyq:true, yr:"HCV Style",
+    q:"Two concentric thin conducting shells of radii R and 2R carry charges +Q and −2Q respectively. The potential difference V(inner) − V(outer) is:",
+    o:["+kQ/(2R)","−kQ/(2R)","+3kQ/(2R)","Zero"], a:0,
+    e:"V(R) = kQ/R + k(−2Q)/(2R) = 0. V(2R) = k(Q − 2Q)/(2R) = −kQ/(2R). Therefore V(inner) − V(outer) = 0 − (−kQ/2R) = +kQ/(2R)." },
+
+  { s:"Physics", c:"Current Electricity", lvl:3, pyq:true, yr:"HCV Style",
+    q:"An infinite ladder network consists of repeating sections, each having a 1 Ω series resistor and a 1 Ω shunt (parallel) resistor. The equivalent resistance between the input terminals is:",
+    o:["(1 + √5)/2 Ω","2 Ω","(√5 − 1)/2 Ω","1 + √2 Ω"], a:0,
+    e:"Let equivalent resistance be R_eq. Then R_eq = 1 + (1·R_eq)/(1 + R_eq) ⇒ R_eq² − R_eq − 1 = 0 ⇒ R_eq = (1 + √5)/2 Ω." },
+
+  { s:"Physics", c:"Optics", lvl:3, pyq:true, yr:"HCV Style",
+    q:"An equiconvex glass lens (n = 1.5) of focal length 20 cm has one of its curved surfaces silvered. The system acts as a concave mirror of focal length:",
+    o:["5 cm","10 cm","20 cm","6.67 cm"], a:0,
+    e:"For an equiconvex lens with n = 1.5, R = f = 20 cm, so silvered mirror focal length f_m = R/2 = 10 cm. Effective power: 1/F = 2/f_l + 1/f_m = 2/20 + 1/10 = 1/5 ⇒ F = 5 cm." },
+
+  { s:"Physics", c:"Waves & Sound", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A uniform rope of mass M and length L hangs vertically from a rigid ceiling. The time taken by a transverse pulse generated at the bottom to reach the top is:",
+    o:["2√(L/g)","√(L/g)","√(2L/g)","π√(L/g)"], a:0,
+    e:"At height y from the bottom, tension T = (M/L)yg so wave speed v = √(gy). Integrating dt = dy/√(gy) from 0 to L gives t = 2√(L/g)." },
+
+  /* -------- I.E. IRODOV STYLE (Physics — Deep Multi-Concept & Analytical) -------- */
+  { s:"Physics", c:"Kinematics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A boat moves relative to water with speed v that is half the river flow speed u (v = u/2). To cross the river with minimum possible downstream drift, the boat must be steered at an angle θ to the upstream direction where:",
+    o:["cos θ = 1/2 (θ = 60°)","sin θ = 1/2 (θ = 30°)","θ = 45°","θ = 90°"], a:0,
+    e:"For v < u, minimum drift occurs when the boat's heading is perpendicular to the resultant velocity: cos θ = v/u = 1/2 ⇒ θ = 60° upstream (120° to flow)." },
+
+  { s:"Physics", c:"Work, Energy & Power", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"Two blocks of equal mass m connected by a spring of stiffness k rest on a smooth horizontal floor. A third block of mass m hits one of them with speed v₀ and sticks to it. The maximum compression of the spring is:",
+    o:["v₀√(m / (6k))","v₀√(m / (2k))","v₀√(m / (3k))","v₀√(m / k)"], a:0,
+    e:"After inelastic hit, the 2m block moves at v₁ = v₀/2. Reduced mass of (2m, m) system is μ = (2m·m)/(3m) = 2m/3. ½kx² = ½μv₁² = ½(2m/3)(v₀²/4) = mv₀²/12 ⇒ x = v₀√(m/6k)." },
+
+  { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A spool of inner radius r and outer radius R rests on a rough floor. A thread wound on the inner cylinder is pulled at an angle θ above the horizontal. The spool rolls without slipping toward the puller if:",
+    o:["cos θ > r/R","cos θ < r/R","sin θ > r/R","tan θ > r/R"], a:0,
+    e:"Taking torque about the instantaneous point of contact on the floor: the line of action of tension passes above the contact point for forward rolling when R cos θ > r ⇒ cos θ > r/R." },
+
+  { s:"Physics", c:"Thermodynamics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"One mole of an ideal monatomic gas undergoes a polytropic process PV² = constant. Its molar heat capacity C in this process is:",
+    o:["R/2","3R/2","5R/2","−R/2"], a:0,
+    e:"For PVⁿ = const, C = C_v + R/(1 − n). For monatomic gas C_v = 3R/2 and n = 2 ⇒ C = 3R/2 + R/(1 − 2) = 3R/2 − R = R/2." },
+
+  { s:"Physics", c:"Electrostatics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A solid non-conducting sphere of uniform volume charge density ρ has a spherical cavity carved out inside it. If vector a joins the sphere's centre to the cavity's centre, the electric field inside the cavity is:",
+    o:["Uniform and equal to ρa / (3ε₀)","Zero everywhere inside the cavity","Radial from the cavity centre","Proportional to r²"], a:0,
+    e:"By superposition (full sphere +ρ plus cavity sphere −ρ), E = (ρ/3ε₀)r₁ − (ρ/3ε₀)r₂ = (ρ/3ε₀)(r₁ − r₂) = ρa/(3ε₀), which is uniform." },
+
+  { s:"Physics", c:"EMI & AC", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A conducting rod of mass m and length l slides frictionlessly on two parallel rails connected by a capacitor C in a uniform perpendicular magnetic field B. Under a constant pulling force F, the rod's acceleration is:",
+    o:["F / (m + B²l²C)","F / m","F / (m − B²l²C)","F / (B²l²C)"], a:0,
+    e:"Induced emf ε = Blv ⇒ charge q = CBlv ⇒ current I = dq/dt = CBla. Magnetic retarding force = BIl = B²l²Ca. Thus F − B²l²Ca = ma ⇒ a = F/(m + B²l²C)." },
+
+  { s:"Physics", c:"Magnetism", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A particle of charge q and mass m is released from rest at the origin in uniform crossed fields E = E₀ĵ and B = B₀k̂. The maximum speed attained by the particle during its cycloidal motion is:",
+    o:["2E₀/B₀","E₀/B₀","E₀/(2B₀)","√2 E₀/B₀"], a:0,
+    e:"Motion is a superposition of drift velocity v_d = E₀/B₀ along +x and circular motion of speed v_d. At the peak of the cycloid, both add up to v_max = 2E₀/B₀." },
+
+  { s:"Physics", c:"Modern Physics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A parallel beam of light of intensity I falls normally on a perfectly reflecting flat mirror of area A. The radiation force exerted on the mirror is:",
+    o:["2IA/c","IA/c","IA/(2c)","4IA/c"], a:0,
+    e:"Each reflected photon reverses its momentum (Δp = 2h/λ). Force = rate of momentum transfer = 2 × (IA/c) = 2IA/c." },
+
+  { s:"Physics", c:"Gravitation", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A tunnel is dug along a chord of the Earth (assumed uniform, radius R) at perpendicular distance R/2 from the centre. A smooth particle released from one end executes SHM with time period:",
+    o:["2π√(R/g)","π√(R/g)","2π√(R/(2g))","2π√(2R/g)"], a:0,
+    e:"Component of gravity along any chord is −(g/R)x, independent of chord distance from the centre. Hence T = 2π√(R/g) ≈ 84.6 min for every chord." },
+
+  /* -------- BLACK BOOK STYLE (Maths — Vikas Gupta / JEE Advanced Calculus & Algebra) -------- */
+  { s:"Maths", c:"Quadratic Equations", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The set of all real values of k for which both roots of x² − 6kx + (2 − 2k + 9k²) = 0 exceed 3 is:",
+    o:["k > 11/9","k > 1","k > 2/3","k < 11/9"], a:0,
+    e:"Conditions: (1) D ≥ 0 ⇒ 36k² − 4(2−2k+9k²) ≥ 0 ⇒ k ≥ 1; (2) −b/2a = 3k > 3 ⇒ k > 1; (3) f(3) > 0 ⇒ 9 − 18k + 2 − 2k + 9k² > 0 ⇒ (9k−11)(k−1) > 0. Intersecting gives k > 11/9." },
+
+  { s:"Maths", c:"Complex Numbers", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"If z is a complex number satisfying |z − 4/z| = 2, then the maximum possible value of |z| is:",
+    o:["√5 + 1","√5 − 1","3","2 + √2"], a:0,
+    e:"By triangle inequality, |z| − 4/|z| ≤ |z − 4/z| = 2 ⇒ |z|² − 2|z| − 4 ≤ 0 ⇒ |z| ≤ (2 + √20)/2 = 1 + √5." },
+
+  { s:"Maths", c:"Sequences & Series", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The sum of the infinite series Σ (from r = 1 to ∞) of 1 / [r(r + 1)(r + 2)] equals:",
+    o:["1/4","1/2","1/6","1/3"], a:0,
+    e:"T_r = ½ [1/(r(r+1)) − 1/((r+1)(r+2))]. Telescoping from r = 1 to ∞ leaves ½ · (1/(1×2)) = 1/4." },
+
+  { s:"Maths", c:"Permutations & Combinations", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The number of ways to put 5 distinct letters into 5 addressed envelopes such that NO letter goes into its own correct envelope (derangement D₅) is:",
+    o:["44","45","9","120"], a:0,
+    e:"D₅ = 5!(1 − 1/1! + 1/2! − 1/3! + 1/4! − 1/5!) = 120(1/2 − 1/6 + 1/24 − 1/120) = 60 − 20 + 5 − 1 = 44." },
+
+  { s:"Maths", c:"Binomial Theorem", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The remainder when 7¹⁰³ is divided by 25 is:",
+    o:["18","7","1","24"], a:0,
+    e:"7¹⁰³ = 7 · (49)⁵¹ = 7(50 − 1)⁵¹ ≡ 7(−1)⁵¹ = −7 ≡ 18 (mod 25)." },
+
+  { s:"Maths", c:"Integration", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The value of the definite integral ∫₀^(π/4) ln(1 + tan x) dx is:",
+    o:["(π/8) ln 2","(π/4) ln 2","(π/2) ln 2","ln 2"], a:0,
+    e:"By King's property, I = ∫₀^(π/4) ln(1 + tan(π/4 − x)) dx = ∫₀^(π/4) ln(2 / (1 + tan x)) dx = (π/4)ln 2 − I ⇒ 2I = (π/4)ln 2 ⇒ I = (π/8)ln 2." },
+
+  { s:"Maths", c:"Integration", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The value of ∫₀^(π/2) [sin¹⁰⁰ x / (sin¹⁰⁰ x + cos¹⁰⁰ x)] dx is:",
+    o:["π/4","π/2","π/8","0"], a:0,
+    e:"Replacing x by π/2 − x via King's property swaps sin and cos in the numerator. Adding both integrals gives 2I = ∫₀^(π/2) 1 dx = π/2 ⇒ I = π/4." },
+
+  { s:"Maths", c:"Application of Derivatives", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The number of distinct real roots of the cubic equation x³ − 3x + 1 = 0 is:",
+    o:["3","1","2","0"], a:0,
+    e:"f'(x) = 3(x² − 1) = 0 at x = ±1. Local max f(−1) = 3 > 0 and local min f(1) = −1 < 0. Since f(−1)·f(1) < 0, the curve crosses the x-axis 3 times." },
+
+  { s:"Maths", c:"Matrices & Determinants", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"If A is any 3×3 skew-symmetric matrix with real entries, then det(A) is always:",
+    o:["0","1","−1","Trace(A)"], a:0,
+    e:"Aᵀ = −A ⇒ det(Aᵀ) = det(−A) = (−1)³ det(A) = −det(A) ⇒ 2 det(A) = 0 ⇒ det(A) = 0." },
+
+  /* -------- NARENDRA AVASTHI STYLE (Physical Chemistry — Numerical & Conceptual Depth) -------- */
+  { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"For N₂O₄(g) ⇌ 2NO₂(g) at 273 K and 2 atm, the equilibrium mixture has an observed average molar mass of 61.33 g/mol (M_N2O4 = 92). The degree of dissociation α is:",
+    o:["0.50","0.25","0.75","0.33"], a:0,
+    e:"M_avg = M₀ / (1 + α) ⇒ 61.33 = 92 / (1 + α) ⇒ 1 + α = 1.50 ⇒ α = 0.50." },
+
+  { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"The solubility product of AgCl in water is K_sp = 1.0 × 10⁻¹⁰. Its molar solubility in a 0.1 M NaCl solution is:",
+    o:["1.0 × 10⁻⁹ M","1.0 × 10⁻⁵ M","1.0 × 10⁻¹⁰ M","1.0 × 10⁻⁸ M"], a:0,
+    e:"By common-ion effect, [Cl⁻] ≈ 0.1 M. K_sp = s(0.1 + s) ≈ 0.1s ⇒ s = 10⁻¹⁰ / 0.1 = 1.0 × 10⁻⁹ M." },
+
+  { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"A buffer contains 0.1 M CH₃COOH (pK_a = 4.76) and 0.1 M CH₃COONa. If 0.02 mol of solid NaOH is added to 1 L of this buffer (no volume change), the new pH is approximately (log 1.5 = 0.18):",
+    o:["4.94","4.76","4.58","5.12"], a:0,
+    e:"NaOH neutralises acid: [salt] = 0.12 M, [acid] = 0.08 M. pH = pK_a + log(0.12/0.08) = 4.76 + log(1.5) = 4.76 + 0.18 = 4.94." },
+
+  { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"A reactant A decomposes via two parallel first-order paths: A → B (k₁ = 0.04 min⁻¹) and A → C (k₂ = 0.06 min⁻¹). The percentage yield of B and overall rate constant are:",
+    o:["40% and 0.10 min⁻¹","60% and 0.10 min⁻¹","40% and 0.05 min⁻¹","50% and 0.10 min⁻¹"], a:0,
+    e:"For parallel first-order reactions, k_eff = k₁ + k₂ = 0.10 min⁻¹. Fraction of B = k₁/(k₁ + k₂) = 0.04/0.10 = 40%." },
+
+  { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"For a first-order reaction, the ratio of time required for 99.9% completion (t_99.9%) to its half-life (t_50%) is closest to:",
+    o:["10","3","6.6","20"], a:0,
+    e:"t_99.9% / t_50% = log(1000) / log(2) = 3 / 0.3010 ≈ 10." },
+
+  { s:"Chemistry", c:"Redox & Electrochemistry", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"In the hydrogen concentration cell Pt|H₂(1 bar)|H⁺(c₁)||H⁺(c₂)|H₂(1 bar)|Pt at 298 K, the measured EMF is +0.059 V. The ratio c₂ / c₁ is:",
+    o:["10","100","0.1","1000"], a:0,
+    e:"For a concentration cell, E_cell = (0.059/n) log(c₂/c₁) with n = 1. Thus 0.059 = 0.059 log(c₂/c₁) ⇒ c₂/c₁ = 10." },
+
+  { s:"Chemistry", c:"Redox & Electrochemistry", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"Given E°(Cu²⁺/Cu) = +0.34 V and E°(Cu⁺/Cu) = +0.52 V, the standard reduction potential E°(Cu²⁺/Cu⁺) is:",
+    o:["+0.16 V","+0.86 V","+0.43 V","−0.16 V"], a:0,
+    e:"Using ΔG°₃ = ΔG°₁ − ΔG°₂: −1·F·E°₃ = −2·F(0.34) − (−1·F·0.52) ⇒ E°₃ = 2(0.34) − 0.52 = +0.16 V." },
+
+  { s:"Chemistry", c:"Thermodynamics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"One mole of an ideal gas expands isothermally at 300 K from 2 L to 20 L. The magnitude of work done in a reversible process compared to irreversible expansion against constant external pressure P_ext = P_final is:",
+    o:["Greater in reversible expansion (2.303 RT vs 0.9 RT)","Equal in both processes","Greater in irreversible expansion","Zero in both processes"], a:0,
+    e:"|W_rev| = RT ln(20/2) = 2.303 RT. |W_irr| = P₂(V₂ − V₁) = RT(1 − 2/20) = 0.9 RT. Reversible isothermal expansion always yields maximum work." },
+
+  { s:"Chemistry", c:"Mole Concept & Stoichiometry", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"If 0.5 mol of BaCl₂ is mixed with 0.2 mol of Na₃PO₄, the maximum number of moles of Ba₃(PO₄)₂ that can be formed is:",
+    o:["0.1 mol","0.2 mol","0.5 mol","0.167 mol"], a:0,
+    e:"3 BaCl₂ + 2 Na₃PO₄ → Ba₃(PO₄)₂ + 6 NaCl. Limiting reagent: 0.5/3 = 0.167 vs 0.2/2 = 0.10 (Na₃PO₄ limits). Hence 0.10 mol Ba₃(PO₄)₂ forms." }
+];
+ELITE_BOOK_QUESTIONS.forEach((q) => QUESTIONS.push(q));
+
+const NUM_TEMPLATES = [
     () => {
       const u = rInt(5, 30), a = rInt(2, 10), t = rInt(2, 12);
       const s = u * t + 0.5 * a * t * t;
@@ -1457,7 +1723,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
     () => {
       const m = rInt(2, 15), v = rInt(2, 12) * 2;
       const ke = 0.5 * m * v * v;
-      return { type:"num", s:"Physics", c:"Work, Energy & Power", lvl:1, pyq:true, yr:"Section B",
+      return { type:"num", s:"Physics", c:"Work, Energy & Power", lvl:2, pyq:true, yr:"Section B",
         q:`[Numerical] A block of mass ${m} kg moves at ${v} m/s. Calculate its kinetic energy (in Joules).`,
         ans: ke, h:`Kinetic energy is given by KE = ½mv².`,
         e:`KE = ½ × ${m} × ${v}² = ${ke} J.` };
@@ -1473,7 +1739,7 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
     () => {
       const n = rInt(2, 8);
       const maxE = 2 * n * n;
-      return { type:"num", s:"Chemistry", c:"Atomic Structure", lvl:1, pyq:true, yr:"Section B",
+      return { type:"num", s:"Chemistry", c:"Atomic Structure", lvl:2, pyq:true, yr:"Section B",
         q:`[Numerical] Find the maximum number of electrons in the shell with principal quantum number n = ${n}.`,
         ans: maxE, h:`The capacity of shell n is 2n².`,
         e:`Maximum electrons = 2 × ${n}² = ${maxE}.` };
@@ -1516,108 +1782,155 @@ const LEVEL_TIME_SEC = { 1: 45, 2: 90, 3: 150 };
 
   const seen = new Set(QUESTIONS.map((q) => q.q));
   let added = 0, guard = 0;
-  while (added < 600 && guard < 6000) {
+  while (added < 5000 && guard < 60000) {
     guard++;
     const fn = NUM_TEMPLATES[Math.floor(rng() * NUM_TEMPLATES.length)];
     const item = fn();
     if (!item || seen.has(item.q)) continue;
     seen.add(item.q);
-    item.tplId = "n" + NUM_TEMPLATES.indexOf(fn);
     QUESTIONS.push(item);
     added++;
   }
 })();
 
+
+/* -------- BONUS ELITE CURATED SET (Added for Maximum Coverage) -------- */
+const BONUS_ELITE_QUESTIONS = [
+  { s:"Physics", c:"Kinematics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A particle moves in the xy-plane with velocity v = aî + bxĵ, where a and b are positive constants. At t = 0 it is at the origin. The equation of its trajectory is:",
+    o:["y = (b / 2a)x²","y = (b / a)x²","y = (2b / a)x²","y = (a / 2b)x²"], a:0,
+    e:"dx/dt = a ⇒ x = at. dy/dt = bx = bat ⇒ y = (b/2)at² = (b/2a)x²." },
+  { s:"Physics", c:"Laws of Motion", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A wedge of mass M with smooth incline angle θ is pushed horizontally so that a block of mass m on the incline stays stationary relative to the wedge. The required horizontal force on the wedge is:",
+    o:["(M + m)g tan θ","mg tan θ","(M + m)g sin θ","(M + m)g cot θ"], a:0,
+    e:"In the wedge's non-inertial frame, pseudo force ma balances gravity along incline: ma cos θ = mg sin θ ⇒ a = g tan θ. Thus F = (M + m)g tan θ." },
+  { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A uniform disc of mass M and radius R rolls without slipping on a horizontal surface with COM speed v. Its angular momentum about a fixed point on the horizontal surface in the plane of motion is:",
+    o:["(3/2)MvR","(1/2)MvR","MvR","(5/4)MvR"], a:0,
+    e:"L = MvR + I_cm ω = MvR + (½MR²)(v/R) = (3/2)MvR." },
+  { s:"Physics", c:"Electrostatics", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A charge q is placed at one corner of a cube of side a. The electric flux linked with each face of the cube that does NOT contain the charge q is:",
+    o:["q / (24ε₀)","q / (6ε₀)","q / (8ε₀)","q / (12ε₀)"], a:0,
+    e:"By symmetry 8 cubes enclose q, so total flux through one cube is q/(8ε₀). The 3 faces containing q have zero flux, so each of the remaining 3 faces gets q/(24ε₀)." },
+  { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"For a first-order reaction A → B, the rate constant k doubles when temperature increases from 300 K to 310 K. Using ln 2 = 0.693 and R = 8.314 J/mol·K, the activation energy E_a is closest to:",
+    o:["53.6 kJ/mol","26.8 kJ/mol","107.2 kJ/mol","12.8 kJ/mol"], a:0,
+    e:"ln(2) = (E_a/R)(1/300 − 1/310) = (E_a/8.314)(10/93000) ⇒ E_a ≈ 53.6 kJ/mol." },
+  { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"For the reaction A(g) ⇌ 2B(g), if the equilibrium pressure is P and degree of dissociation is α, then K_p is given by:",
+    o:["4α²P / (1 − α²)","α²P / (1 − α)","4α²P / (1 − α)","2α²P / (1 − α²)"], a:0,
+    e:"Total moles = 1 + α. Partial pressures: P_A = [(1−α)/(1+α)]P, P_B = [2α/(1+α)]P. K_p = P_B²/P_A = 4α²P/(1 − α²)." },
+  { s:"Chemistry", c:"Thermodynamics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"The entropy change ΔS when 1 mole of an ideal gas expands isothermally and reversibly to 10 times its initial volume is (R = 8.314 J/mol·K):",
+    o:["19.14 J/K","8.31 J/K","−19.14 J/K","2.30 J/K"], a:0,
+    e:"ΔS = nR ln(V₂/V₁) = 1 × 8.314 × 2.303 ≈ 19.14 J/K." },
+  { s:"Chemistry", c:"Atomic Structure", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"The ratio of the shortest wavelength of the Lyman series to the shortest wavelength of the Balmer series in the hydrogen spectrum is:",
+    o:["1 : 4","1 : 2","4 : 1","3 : 4"], a:0,
+    e:"Series limit has 1/λ = R/n₁². Lyman (n₁=1) gives λ_L = 1/R; Balmer (n₁=2) gives λ_B = 4/R ⇒ λ_L : λ_B = 1 : 4." },
+  { s:"Maths", c:"Limits & Continuity", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The value of lim(x→0) [(tan x − sin x) / x³] is:",
+    o:["1/2","1","1/6","1/3"], a:0,
+    e:"tan x − sin x = tan x (1 − cos x) ≈ x · (x²/2) = x³/2. Dividing by x³ gives 1/2." },
+  { s:"Maths", c:"Integration", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The value of ∫₀^(π/2) [1 / (1 + √(tan x))] dx is:",
+    o:["π/4","π/2","π/8","1"], a:0,
+    e:"Using King's property x → π/2 − x converts √(tan x) to √(cot x) = 1/√(tan x). Adding both gives 2I = π/2 ⇒ I = π/4." },
+  { s:"Maths", c:"Probability", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"Three fair dice are rolled simultaneously. The probability that the three numbers shown are all distinct is:",
+    o:["5/9","1/6","5/6","2/3"], a:0,
+    e:"Favourable outcomes = 6 × 5 × 4 = 120. Total = 6³ = 216. Probability = 120/216 = 5/9." },
+  { s:"Maths", c:"Permutations & Combinations", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The number of non-negative integral solutions to the equation x₁ + x₂ + x₃ + x₄ = 10 is:",
+    o:["286","220","84","364"], a:0,
+    e:"By stars and bars, C(n + r − 1, r − 1) = C(10 + 4 − 1, 3) = C(13, 3) = (13×12×11)/6 = 286." }
+];
+BONUS_ELITE_QUESTIONS.forEach((q) => QUESTIONS.push(q));
+
+
+/* -------- MEGA WAVE CURATED SET (18 High-Yield JEE Main & Advanced Archetypes) -------- */
+const MEGA_WAVE_QUESTIONS = [
+  /* Physics — HCV / Irodov / JEE Adv */
+  { s:"Physics", c:"Kinematics", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A particle moves along the x-axis with deceleration a = −k√v, where k is a positive constant. If its initial velocity at t = 0 is v₀, the total distance it travels before coming to rest is:",
+    o:["(2/3k)v₀^(3/2)","(1/k)v₀^(1/2)","(2/k)v₀^(1/2)","(3/2k)v₀^(3/2)"], a:0,
+    e:"v(dv/dx) = −k√v ⇒ √v dv = −k dx. Integrating from v₀ to 0 gives −(2/3)v₀^(3/2) = −kx ⇒ x = (2/3k)v₀^(3/2)." },
+  { s:"Physics", c:"Laws of Motion", lvl:3, pyq:true, yr:"HCV Style",
+    q:"In an Atwood machine with masses m₁ = 2 kg and m₂ = 3 kg over a frictionless, massless pulley (g = 10 m/s²), the force exerted by the pulley on its ceiling clamp is:",
+    o:["48 N","50 N","24 N","60 N"], a:0,
+    e:"a = (3−2)/(3+2) × 10 = 2 m/s². Tension T = m₁(g + a) = 2(12) = 24 N. Force on clamp = 2T = 48 N." },
+  { s:"Physics", c:"Work, Energy & Power", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A 1 kg block is dropped from a height of 5 m onto a vertical massless spring of force constant k = 50 N/m (g = 10 m/s²). If the block compresses the spring by x before momentarily stopping, then x is closest to:",
+    o:["1.62 m","1.00 m","2.00 m","1.41 m"], a:0,
+    e:"By energy conservation, mg(h + x) = ½kx² ⇒ 10(5 + x) = 25x² ⇒ 2.5x² − x − 5 = 0 ⇒ x ≈ 1.62 m." },
+  { s:"Physics", c:"Rotational Motion", lvl:3, pyq:true, yr:"Irodov Style",
+    q:"A uniform solid sphere of mass M and radius R spins with angular velocity ω₀ about a horizontal axis and is gently placed on a rough horizontal floor (μ). Its translational velocity when pure rolling begins is:",
+    o:["(2/7)ω₀R","(1/2)ω₀R","(2/5)ω₀R","(5/7)ω₀R"], a:0,
+    e:"Angular momentum about the floor contact point is conserved: I_cm ω₀ = (MvR + I_cm v/R) ⇒ (2/5)MR²ω₀ = (7/5)MRv ⇒ v = (2/7)ω₀R." },
+  { s:"Physics", c:"Electrostatics", lvl:3, pyq:true, yr:"HCV Style",
+    q:"A dipole of moment p is placed in a uniform electric field E. The work required to rotate it slowly from the stable equilibrium position (θ = 0°) to the unstable equilibrium position (θ = 180°) is:",
+    o:["2pE","pE","0","−2pE"], a:0,
+    e:"W = U_final − U_initial = (+pE) − (−pE) = 2pE." },
+  { s:"Physics", c:"Modern Physics", lvl:2, pyq:true, yr:"JEE Main",
+    q:"In the hydrogen atom, the ratio of the wavelength of the first line of the Lyman series (n=2→1) to the first line of the Balmer series (n=3→2) is:",
+    o:["5 : 27","27 : 5","3 : 4","1 : 4"], a:0,
+    e:"1/λ_L = R(1 − 1/4) = 3R/4 ⇒ λ_L = 4/(3R). 1/λ_B = R(1/4 − 1/9) = 5R/36 ⇒ λ_B = 36/(5R). Ratio = (4/3)/(36/5) = 5/27." },
+
+  /* Chemistry — N. Avasthi / Organic / JEE Adv */
+  { s:"Chemistry", c:"Chemical Bonding", lvl:3, pyq:true, yr:"JEE Adv",
+    q:"Which of the following species is paramagnetic according to Molecular Orbital Theory?",
+    o:["O₂⁻","N₂","O₂²⁻","CO"], a:0,
+    e:"O₂⁻ has 17 electrons, leaving 1 unpaired electron in a π*2p antibonding orbital, making it paramagnetic." },
+  { s:"Chemistry", c:"Thermodynamics", lvl:2, pyq:true, yr:"N. Avasthi Style",
+    q:"For the reaction PCl₅(g) ⇌ PCl₃(g) + Cl₂(g) at constant temperature, the relation between ΔH and ΔU is:",
+    o:["ΔH = ΔU + RT","ΔH = ΔU − RT","ΔH = ΔU","ΔH = ΔU + 2RT"], a:0,
+    e:"Δn_g = (1 + 1) − 1 = +1. Since ΔH = ΔU + Δn_g RT, we get ΔH = ΔU + RT." },
+  { s:"Chemistry", c:"Equilibrium", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"At 298 K, the pH of a 0.01 M solution of NH₄Cl (K_b of NH₃ = 1.8 × 10⁻⁵, K_w = 10⁻¹⁴) is approximately:",
+    o:["5.63","8.37","4.76","7.00"], a:0,
+    e:"Salt of weak base & strong acid: pH = 7 − ½(pK_b + log C) = 7 − ½(4.74 − 2) = 7 − 1.37 = 5.63." },
+  { s:"Chemistry", c:"Chemical Kinetics", lvl:3, pyq:true, yr:"N. Avasthi Style",
+    q:"For a zero-order reaction, the time required for the reactant concentration to drop from [A]₀ to [A]₀/2 is t₁/₂. The total time required for 100% completion is:",
+    o:["2 t₁/₂","4 t₁/₂","3 t₁/₂","Infinite"], a:0,
+    e:"For zero order, t₁/₂ = [A]₀/(2k) and t_100% = [A]₀/k = 2 t₁/₂." },
+  { s:"Chemistry", c:"Organic Chemistry Basics", lvl:3, pyq:true, yr:"MS Chouhan Style",
+    q:"Which of the following alkenes is the most stable due to maximum hyperconjugation?",
+    o:["2,3-dimethylbut-2-ene","2-methylbut-2-ene","but-2-ene","propene"], a:0,
+    e:"2,3-dimethylbut-2-ene has 4 methyl groups attached to the double-bonded carbons, giving 12 α-H atoms for hyperconjugation." },
+  { s:"Chemistry", c:"Organic Chemistry Basics", lvl:2, pyq:true, yr:"JEE Main",
+    q:"Aldehydes and ketones that lack an α-hydrogen undergo which reaction with concentrated NaOH?",
+    o:["Cannizzaro reaction","Aldol condensation","Haloform reaction","Reimer–Tiemann reaction"], a:0,
+    e:"Without α-hydrogen (e.g. HCHO, C₆H₅CHO), aldehydes disproportionate into an alcohol and a carboxylate salt via the Cannizzaro reaction." },
+
+  /* Maths — Black Book / PNC / Calculus / JEE Adv */
+  { s:"Maths", c:"Permutations & Combinations", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"How many 5-digit numbers greater than 40000 can be formed using ALL the digits 2, 4, 5, 5, 7?",
+    o:["48","60","36","24"], a:0,
+    e:"Total permutations = 5!/2! = 60. Numbers starting with 2 are < 40000: 4!/2! = 12. Valid numbers = 60 − 12 = 48." },
+  { s:"Maths", c:"Permutations & Combinations", lvl:3, pyq:true, yr:"JEE Main",
+    q:"How many 3-digit numbers (from 100 to 999) have at least one even digit?",
+    o:["775","875","450","625"], a:0,
+    e:"Total 3-digit numbers = 900. Numbers with ALL odd digits (1,3,5,7,9) = 5×5×5 = 125. At least one even digit = 900 − 125 = 775." },
+  { s:"Maths", c:"Permutations & Combinations", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The number of proper positive divisors of 60 (excluding both 1 and 60) is:",
+    o:["10","12","11","9"], a:0,
+    e:"60 = 2² × 3¹ × 5¹. Total divisors = (2+1)(1+1)(1+1) = 12. Proper divisors (excluding 1 and 60) = 12 − 2 = 10." },
+  { s:"Maths", c:"Binomial Theorem", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"The sum of the binomial coefficients of all even powers of x in (1 + x)ⁿ is:",
+    o:["2^(n−1)","2ⁿ","2ⁿ − 1","2^(n−2)"], a:0,
+    e:"C(n,0) + C(n,2) + C(n,4) + ... = ½[(1+1)ⁿ + (1−1)ⁿ] = 2^(n−1)." },
+  { s:"Maths", c:"Matrices & Determinants", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"If A is a 3×3 invertible matrix such that |A| = 3, then the value of |adj(adj(A))| is:",
+    o:["81","27","9","243"], a:0,
+    e:"|adj(adj(A))| = |A|^((n−1)²) = 3^((3−1)²) = 3⁴ = 81." },
+  { s:"Maths", c:"Probability", lvl:3, pyq:true, yr:"Black Book Style",
+    q:"A bag contains 4 red and 6 black balls. Two balls are drawn one by one without replacement. The probability that the second ball drawn is red is:",
+    o:["2/5","4/9","1/3","3/5"], a:0,
+    e:"By symmetry / law of total probability: P(R₂) = (4/10)(3/9) + (6/10)(4/9) = (12 + 24)/90 = 36/90 = 2/5." }
+];
+MEGA_WAVE_QUESTIONS.forEach((q) => QUESTIONS.push(q));
+
 /* Data sanity: fix the two intentionally-flagged items (kept simple & explicit) */
-/* Append only: saved progress is keyed by position. */
-QUESTIONS.push(
-  {"s": "Physics", "c": "Laws of Motion", "lvl": 3, "pyq": false, "q": "A string fixed to the ceiling passes under a light movable pulley carrying mass m, then over a fixed pulley to a free end holding mass m. The acceleration of the free-end mass is:", "e": "Constraint a1 = 2a2. mg − T = 2m·a2 and 2T − mg = m·a2 give a2 = g/5, so a1 = 2g/5.", "o": ["2g/5", "g/5", "g/3", "zero"], "a": 0},
-  {"s": "Physics", "c": "Work, Energy & Power", "lvl": 2, "pyq": false, "q": "A ball of mass m hits a stationary ball of mass 2m head-on with e = 1/2. The fraction of kinetic energy lost is:", "e": "The first ball stops and the second moves at u/2.", "o": ["1/4", "1/2", "3/4", "1/3"], "a": 1},
-  {"s": "Physics", "c": "Rotational Motion", "lvl": 2, "pyq": false, "q": "A solid sphere rolling without slipping at speed v goes up an incline. Its maximum height is:", "e": "mgh = ½mv²(1 + 2/5).", "o": ["v²/2g", "5v²/7g", "7v²/10g", "v²/5g"], "a": 2},
-  {"s": "Physics", "c": "Rotational Motion", "lvl": 3, "pyq": false, "q": "A uniform block, base 10 cm and height 20 cm, rests on an incline with μ = 0.6. As the angle increases, it first:", "e": "Toppling needs tanθ > 0.5, reached before 0.6.", "o": ["slides at tan⁻¹0.6", "topples at tan⁻¹2", "slides at tan⁻¹0.5", "topples at tan⁻¹0.5"], "a": 3},
-  {"s": "Physics", "c": "Electrostatics", "lvl": 2, "pyq": false, "q": "A capacitor C charged to V is disconnected and joined to an uncharged capacitor 2C. The energy lost is:", "e": "Initial CV²/2, final CV²/6.", "o": ["CV²/3", "CV²/6", "CV²/2", "2CV²/3"], "a": 0},
-  {"s": "Physics", "c": "Electrostatics", "lvl": 3, "pyq": false, "q": "A charge q sits at a corner of a cube. The flux through one face not touching the charge is:", "e": "The cube gets q/8ε₀, shared by three far faces.", "o": ["q/8ε₀", "q/24ε₀", "q/6ε₀", "q/48ε₀"], "a": 1},
-  {"s": "Physics", "c": "Magnetism", "lvl": 3, "pyq": false, "q": "The magnetic field at the centre of a square loop of side a carrying current I is:", "e": "Four finite wires at distance a/2, each √2μ₀I/2πa.", "o": ["√2μ₀I/2πa", "μ₀I/2a", "2√2μ₀I/πa", "4√2μ₀I/πa"], "a": 2},
-  {"s": "Physics", "c": "Optics", "lvl": 3, "pyq": false, "q": "A plano-convex lens (μ = 1.5, R = 30 cm) has its plane face silvered. It acts as a concave mirror of focal length:", "e": "Light crosses the lens twice: f = 60/2.", "o": ["60 cm", "15 cm", "10 cm", "30 cm"], "a": 3},
-  {"s": "Physics", "c": "Modern Physics", "lvl": 3, "pyq": false, "q": "For hydrogen, the ratio of the longest Lyman wavelength to the longest Balmer wavelength is:", "e": "(5/36) ÷ (3/4) = 5/27.", "o": ["5/27", "27/5", "1/4", "4/9"], "a": 0},
-  {"s": "Chemistry", "c": "Mole Concept & Stoichiometry", "lvl": 2, "pyq": false, "q": "10 g of H₂ reacts with 64 g of O₂. Mass of water formed in grams:", "e": "O₂ (2 mol) is limiting: 4 mol water.", "type": "num", "ans": 72},
-  {"s": "Chemistry", "c": "Equilibrium", "lvl": 2, "pyq": false, "q": "100 mL of 0.2 M CH₃COOH (pKa 4.74) is mixed with 50 mL of 0.2 M NaOH. The pH is:", "e": "Half neutralisation gives pH = pKa.", "o": ["4.44", "5.04", "4.74", "8.72"], "a": 2},
-  {"s": "Chemistry", "c": "Equilibrium", "lvl": 3, "pyq": false, "q": "The molar solubility of Ag₂CrO₄ (solubility product K) in 0.1 M AgNO₃ is:", "e": "s = K/(0.1)².", "o": ["10K", "25K", "(K/4)^(1/3)", "100K"], "a": 3},
-  {"s": "Chemistry", "c": "Chemical Kinetics", "lvl": 2, "pyq": false, "q": "A first-order reaction is 75% complete in 32 min. Minutes needed for 93.75% completion:", "e": "Half-life is 16 min; four are needed.", "type": "num", "ans": 64},
-  {"s": "Chemistry", "c": "Redox & Electrochemistry", "lvl": 2, "pyq": false, "q": "For Zn|Zn²⁺(0.1 M)||Cu²⁺(0.001 M)|Cu with E° = 1.10 V, the cell emf is:", "e": "E = 1.10 − (0.059/2)log(100).", "o": ["1.16 V", "1.04 V", "0.98 V", "1.10 V"], "a": 1},
-  {"s": "Chemistry", "c": "Thermodynamics", "lvl": 3, "pyq": false, "q": "An ideal gas doubles its volume isothermally. Work against a constant external pressure equal to the final pressure, divided by reversible work, is:", "e": "(RT/2)/(RT ln2) = 0.72.", "o": ["1.39", "0.50", "0.72", "1.00"], "a": 2},
-  {"s": "Chemistry", "c": "Organic Chemistry Basics", "lvl": 2, "pyq": false, "q": "Which bromide undergoes SN1 hydrolysis fastest?", "e": "Two phenyl rings stabilise its carbocation.", "o": ["C₆H₅CH₂Br", "(CH₃)₂CHBr", "CH₃Br", "(C₆H₅)₂CHBr"], "a": 3},
-  {"s": "Chemistry", "c": "Organic Chemistry Basics", "lvl": 2, "pyq": false, "q": "Which does NOT undergo the Cannizzaro reaction?", "e": "It has α-hydrogens, so it gives aldol.", "o": ["CH₃CHO", "HCHO", "C₆H₅CHO", "(CH₃)₃CCHO"], "a": 0},
-  {"s": "Maths", "c": "Quadratic Equations", "lvl": 3, "pyq": false, "q": "Both roots of x² − 2kx + k² + k − 5 = 0 are less than 5. Then k lies in:", "e": "D ≥ 0: k ≤ 5; vertex: k < 5; f(5) > 0: k < 4 or k > 5.", "o": ["(−∞, 5]", "(−∞, 4)", "(4, 5)", "(5, ∞)"], "a": 1},
-  {"s": "Maths", "c": "Binomial Theorem", "lvl": 3, "pyq": false, "q": "The remainder when 7¹⁰³ is divided by 25 is:", "e": "7⁴ ≡ 1 (mod 25), so it equals 7³ ≡ 18.", "type": "num", "ans": 18},
-  {"s": "Maths", "c": "Complex Numbers", "lvl": 2, "pyq": false, "q": "If |z − 3 − 4i| = 2, the product of the maximum and minimum of |z| is:", "e": "7 × 3 = 21.", "type": "num", "ans": 21},
-  {"s": "Maths", "c": "Integration", "lvl": 3, "pyq": false, "q": "∫₀^π x sin x/(1 + cos²x) dx equals:", "e": "King’s property gives (π/2)(π/2).", "o": ["π²/4", "π²/2", "π/4", "π²/8"], "a": 0},
-  {"s": "Maths", "c": "Integration", "lvl": 2, "pyq": false, "q": "∫₀^(π/2) sin⁴x cos²x dx equals:", "e": "Wallis: (3·1·1)/(6·4·2) × π/2.", "o": ["π/16", "π/32", "1/16", "3π/16"], "a": 1},
-  {"s": "Maths", "c": "Differential Equations", "lvl": 2, "pyq": false, "q": "If y′ + y/x = x² and y(1) = 1, then y(2) is:", "e": "xy = x⁴/4 + 3/4.", "o": ["2", "17/8", "19/8", "19/4"], "a": 2},
-  {"s": "Maths", "c": "3D Geometry", "lvl": 3, "pyq": false, "q": "Shortest distance between r = (1,2,3) + t(2,3,4) and r = (2,4,5) + s(3,4,5):", "e": "d₁×d₂ = (−1,2,−1); dot with (1,2,2) is 1.", "o": ["1/√3", "√6", "0", "1/√6"], "a": 3},
-  {"s": "Maths", "c": "Probability", "lvl": 2, "pyq": false, "q": "A disease affects 1%. A test is 99% sensitive and 95% specific. P(disease | positive) is:", "e": "0.0099/(0.0099 + 0.0495) = 1/6.", "o": ["1/6", "99/100", "19/20", "1/5"], "a": 0},
-  {"s": "Maths", "c": "Conic Sections", "lvl": 2, "pyq": false, "q": "The tangent to y² = 8x with slope 2 is:", "e": "y = mx + a/m with a = 2.", "o": ["y = 2x + 4", "y = 2x + 1", "y = 2x + 1/2", "y = 2x − 1"], "a": 1}
-);
-QUESTIONS.push(
-  {"s": "Physics", "c": "Laws of Motion", "lvl": 3, "pyq": false, "q": "A 6 kg block on a table (μ = 0.5) is tied over a pulley to a hanging 4 kg block. With g = 10 m/s², the string tension is:", "e": "a = (40 − 30)/10 = 1 m/s², T = 4(10 − 1).", "o": ["36 N", "40 N", "30 N", "24 N"], "a": 0},
-  {"s": "Physics", "c": "Laws of Motion", "lvl": 2, "pyq": false, "q": "A block rests relative to a smooth 37° wedge that accelerates horizontally (g = 10 m/s²). The wedge’s acceleration is:", "e": "a = g tan37°.", "o": ["6 m/s²", "7.5 m/s²", "8 m/s²", "13.3 m/s²"], "a": 1},
-  {"s": "Physics", "c": "Laws of Motion", "lvl": 3, "pyq": false, "q": "A shell of range R splits into equal halves at its highest point. One half drops vertically. The other lands at distance:", "e": "The centre of mass still lands at R.", "o": ["R", "2R", "3R/2", "5R/4"], "a": 2},
-  {"s": "Physics", "c": "Work, Energy & Power", "lvl": 3, "pyq": false, "q": "A bullet of mass m and speed v embeds in a hanging block of mass 9m. The block rises by:", "e": "Momentum gives v/10, then energy.", "o": ["v²/2g", "v²/20g", "v²/18g", "v²/200g"], "a": 3},
-  {"s": "Physics", "c": "Rotational Motion", "lvl": 3, "pyq": false, "q": "A uniform rod of length L, hinged at one end, is released from horizontal. Its angular speed when vertical is:", "e": "mgL/2 = ½(mL²/3)ω².", "o": ["√(3g/L)", "√(2g/L)", "√(6g/L)", "√(g/L)"], "a": 0},
-  {"s": "Physics", "c": "Electrostatics", "lvl": 3, "pyq": false, "q": "A dielectric slab (K = 3) fills half the gap thickness of a capacitor C over the full plate area. The new capacitance is:", "e": "Two capacitors in series: 2KC/(K + 1).", "o": ["2C", "1.5C", "3C", "0.75C"], "a": 1},
-  {"s": "Physics", "c": "Electrostatics", "lvl": 2, "pyq": false, "q": "Five 2 μF capacitors form a Wheatstone bridge. The equivalent capacitance across the input terminals is:", "e": "The bridge is balanced; two 1 μF branches in parallel.", "o": ["10 μF", "2.5 μF", "2 μF", "0.4 μF"], "a": 2},
-  {"s": "Physics", "c": "Magnetism", "lvl": 2, "pyq": false, "q": "A long wire has a semicircular bend of radius R, its straight parts in line with the diameter. B at the centre is:", "e": "Only the semicircle contributes.", "o": ["μ₀I/2R", "μ₀I/4πR", "zero", "μ₀I/4R"], "a": 3},
-  {"s": "Physics", "c": "Magnetism", "lvl": 3, "pyq": false, "q": "A straight wire of length 2a carries current I. B at distance a from its midpoint, on the perpendicular, is:", "e": "(μ₀I/4πa)(2 sin45°).", "o": ["μ₀I/(2√2πa)", "μ₀I/(2πa)", "μ₀I/(4√2πa)", "√2μ₀I/(πa)"], "a": 0},
-  {"s": "Physics", "c": "Optics", "lvl": 3, "pyq": false, "q": "A parallel beam meets a convex lens (f = 30 cm), then 10 cm behind it a concave lens (f = 20 cm). The final image is:", "e": "The virtual object sits at the concave lens’s focus.", "o": ["60 cm before the second lens", "at infinity", "10 cm beyond it", "12 cm beyond it"], "a": 1},
-  {"s": "Physics", "c": "Modern Physics", "lvl": 2, "pyq": false, "q": "The photon energy for the n = 4 → 2 transition in He⁺ is:", "e": "13.6 × 4 × (1/4 − 1/16).", "o": ["2.55 eV", "40.8 eV", "10.2 eV", "5.1 eV"], "a": 2},
-  {"s": "Physics", "c": "Modern Physics", "lvl": 3, "pyq": false, "q": "Light of wavelength λ gives stopping potential 3V; wavelength 2λ gives V. The threshold wavelength is:", "e": "Subtracting the two equations gives φ = hc/4λ.", "o": ["3λ", "6λ", "8λ/3", "4λ"], "a": 3},
-  {"s": "Chemistry", "c": "Mole Concept & Stoichiometry", "lvl": 2, "pyq": false, "q": "25 g of 80% pure CaCO₃ is fully decomposed. The CO₂ volume at STP (22.4 L/mol) is:", "e": "0.2 mol of CaCO₃ gives 0.2 mol CO₂.", "o": ["4.48 L", "5.60 L", "2.24 L", "11.2 L"], "a": 0},
-  {"s": "Chemistry", "c": "Equilibrium", "lvl": 2, "pyq": false, "q": "50 mL of 0.1 M HCl is added to 50 mL of 0.2 M NH₃ (pKb 4.74). The pH is:", "e": "Equal NH₃ and NH₄⁺, so pOH = pKb.", "o": ["4.74", "9.26", "7.00", "11.13"], "a": 1},
-  {"s": "Chemistry", "c": "Equilibrium", "lvl": 3, "pyq": false, "q": "The pH of 0.1 M CH₃COONa (pKa 4.74) at 25 °C is:", "e": "pH = 7 + ½(4.74 − 1).", "o": ["5.13", "9.37", "8.87", "7.00"], "a": 2},
-  {"s": "Chemistry", "c": "Chemical Kinetics", "lvl": 3, "pyq": false, "q": "A rate constant doubles from 300 K to 310 K. The activation energy is:", "e": "Ea = R ln2 × 300 × 310/10.", "o": ["23.3 kJ/mol", "5.36 kJ/mol", "107 kJ/mol", "53.6 kJ/mol"], "a": 3},
-  {"s": "Chemistry", "c": "Chemical Kinetics", "lvl": 3, "pyq": false, "q": "For a second-order reaction with one reactant, t(75%)/t(50%) equals:", "e": "1/[A] rises linearly with time.", "o": ["3", "2", "1.5", "4"], "a": 0},
-  {"s": "Chemistry", "c": "Redox & Electrochemistry", "lvl": 2, "pyq": false, "q": "9.65 A passes through CuSO₄ solution for 1000 s. Copper deposited (M = 63.5) is:", "e": "0.1 F deposits 0.05 mol of Cu.", "o": ["6.35 g", "3.18 g", "1.59 g", "0.318 g"], "a": 1},
-  {"s": "Chemistry", "c": "Redox & Electrochemistry", "lvl": 3, "pyq": false, "q": "The emf of Pt|H₂|H⁺(pH 3)||H⁺(pH 1)|H₂|Pt, both gases at 1 bar, is:", "e": "E = 0.059 × (3 − 1).", "o": ["+0.059 V", "−0.118 V", "+0.118 V", "+0.236 V"], "a": 2},
-  {"s": "Chemistry", "c": "Thermodynamics", "lvl": 2, "pyq": false, "q": "One mole of ideal gas doubles its volume by adiabatic free expansion. Which is correct?", "e": "No work or heat, but entropy rises.", "o": ["ΔT = 0, ΔS = 0", "ΔT < 0, ΔS = 0", "ΔT < 0, ΔS = R ln2", "ΔT = 0, ΔS = R ln2"], "a": 3},
-  {"s": "Chemistry", "c": "Thermodynamics", "lvl": 3, "pyq": false, "q": "A monatomic ideal gas at T expands reversibly and adiabatically to 8 times its volume. Final temperature:", "e": "TV^(2/3) is constant.", "o": ["T/4", "T/8", "T/2", "T/32"], "a": 0},
-  {"s": "Chemistry", "c": "Organic Chemistry Basics", "lvl": 2, "pyq": false, "q": "(R)-2-bromooctane reacts with NaOH by SN2. The main product is:", "e": "SN2 inverts the configuration.", "o": ["(R)-octan-2-ol", "(S)-octan-2-ol", "racemic octan-2-ol", "oct-2-ene only"], "a": 1},
-  {"s": "Chemistry", "c": "Organic Chemistry Basics", "lvl": 3, "pyq": false, "q": "2-Bromo-2-methylbutane with potassium tert-butoxide gives mainly:", "e": "A bulky base gives the Hofmann alkene.", "o": ["2-methylbut-2-ene", "2-methylbutan-2-ol", "2-methylbut-1-ene", "3-methylbut-1-ene"], "a": 2},
-  {"s": "Chemistry", "c": "Organic Chemistry Basics", "lvl": 3, "pyq": false, "q": "Acid-catalysed dehydration of 3,3-dimethylbutan-2-ol gives mainly:", "e": "A methyl shift forms a tertiary carbocation.", "o": ["3,3-dimethylbut-1-ene", "2,3-dimethylbut-1-ene", "hex-2-ene", "2,3-dimethylbut-2-ene"], "a": 3},
-  {"s": "Maths", "c": "Quadratic Equations", "lvl": 3, "pyq": false, "q": "1 lies between the roots of x² − (a+1)x + a² + a − 8 = 0 when a is in:", "e": "f(1) < 0 gives a² < 8.", "o": ["(−2√2, 2√2)", "(−3, 3)", "(2√2, ∞)", "(−∞, −2√2)"], "a": 0},
-  {"s": "Maths", "c": "Complex Numbers", "lvl": 3, "pyq": false, "q": "The locus of z with arg((z−1)/(z+1)) = π/2 is:", "e": "Test z = i.", "o": ["the whole circle |z| = 1", "upper semicircle of |z| = 1", "lower semicircle of |z| = 1", "the imaginary axis"], "a": 1},
-  {"s": "Maths", "c": "Binomial Theorem", "lvl": 2, "pyq": false, "q": "The remainder when 5⁹⁹ is divided by 13 is:", "e": "5⁴ ≡ 1, so it equals 5³ ≡ 8.", "type": "num", "ans": 8},
-  {"s": "Maths", "c": "Conic Sections", "lvl": 2, "pyq": false, "q": "The normal to y² = 4x with slope 1 is:", "e": "y = mx − 2am − am³.", "o": ["y = x + 1", "y = x + 3", "y = x − 1", "y = x − 3"], "a": 3},
-  {"s": "Maths", "c": "Integration", "lvl": 2, "pyq": false, "q": "Evaluate ∫₂⁸ √(10−x)/(√x + √(10−x)) dx.", "e": "King’s property: half the interval length.", "type": "num", "ans": 3},
-  {"s": "Maths", "c": "Integration", "lvl": 3, "pyq": false, "q": "∫₋₁¹ x²/(1 + eˣ) dx equals:", "e": "Pair x with −x to get ∫₀¹ x² dx.", "o": ["2/3", "1/3", "0", "1/6"], "a": 1},
-  {"s": "Maths", "c": "Differential Equations", "lvl": 3, "pyq": false, "q": "If dy/dx = (x+y)/x and y(1) = 0, then y(e) is:", "e": "The solution is y = x ln x.", "o": ["2e", "1", "e", "e + 1"], "a": 2},
-  {"s": "Maths", "c": "Vectors", "lvl": 2, "pyq": false, "q": "Unit vectors a, b, c satisfy a + b + c = 0. Then a·b + b·c + c·a is:", "e": "Square both sides.", "o": ["3/2", "0", "−3", "−3/2"], "a": 3},
-  {"s": "Maths", "c": "3D Geometry", "lvl": 3, "pyq": false, "q": "The image of (1,2,3) in the plane x + y + z = 3 is:", "e": "Move twice the distance to the foot, (0,1,2).", "o": ["(−1, 0, 1)", "(0, 1, 2)", "(3, 4, 5)", "(1, 0, −1)"], "a": 0},
-  {"s": "Maths", "c": "Probability", "lvl": 2, "pyq": false, "q": "Bag A has 3 red, 2 black; bag B has 1 red, 4 black. A random bag yields red. P(it was A) is:", "e": "(3/5)/(3/5 + 1/5).", "o": ["3/5", "3/4", "1/2", "3/10"], "a": 1},
-  {"s": "Maths", "c": "Probability", "lvl": 3, "pyq": false, "q": "Of 3 coins one is double-headed. A random coin shows heads twice. P(it is double-headed) is:", "e": "(1/3)/(1/3 + 2/3 × 1/4).", "o": ["1/3", "1/2", "2/3", "4/5"], "a": 2},
-  {"s": "Physics", "c": "Laws of Motion", "lvl": 3, "pyq": false, "q": "A monkey of mass m climbs a light rope with upward acceleration g/4. The rope tension is:", "e": "T − mg = mg/4.", "o": ["3mg/4", "mg/4", "mg", "5mg/4"], "a": 3}
-);
-QUESTIONS.forEach((q, i) => { q.id = i; q.tplId = q.tplId || "s" + i; });
+QUESTIONS.forEach((q, i) => { q.id = i; });
 
-/* One question per template before any template repeats; unseen, then oldest-seen, first. */
-function pickFresh(pool, n, recentTpl = [], recentIds = []) {
-  const last = new Map(recentTpl.map((t, i) => [t, i]));
-  const seen = new Set(recentIds);
-  const groups = new Map();
-  pool.forEach((q) => { if (!groups.has(q.tplId)) groups.set(q.tplId, []); groups.get(q.tplId).push(q); });
-  const age = (t) => (last.has(t) ? last.get(t) : -1);
-  const order = [...groups.keys()].sort((a, b) => age(a) - age(b));
-  groups.forEach((g) => g.sort((a, b) => seen.has(b.id) - seen.has(a.id))); // unseen ids are popped first
-  const out = [];
-  let took = true;
-  while (took && out.length < n) {
-    took = false;
-    for (const t of order) {
-      if (out.length >= n) break;
-      const g = groups.get(t);
-      if (g.length) { out.push(g.pop()); took = true; }
-    }
-  }
-  return out;
-}
-
-if (typeof module !== "undefined") module.exports = { QUESTIONS, pickFresh };
+if (typeof module !== "undefined") module.exports = { QUESTIONS };

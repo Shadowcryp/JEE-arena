@@ -246,7 +246,6 @@
   let setup = {            // persistent setup choices
     subjects: ["Physics", "Chemistry", "Maths"],
     levels: [2, 3],
-    v2: true,
     count: 10,
     smart: false,
     timed: true,
@@ -262,10 +261,7 @@
       if (data && data.profiles && data.profiles.A && data.profiles.B) {
         state.profiles = data.profiles;
         state.current = data.current === "B" ? "B" : "A";
-        if (data.setup) {
-          setup = Object.assign(setup, data.setup);
-          if (!data.setup.v2) setup.levels = [2, 3]; // one-time move off Warm-up
-        }
+        if (data.setup) setup = Object.assign(setup, data.setup);
       }
     } catch (e) { /* corrupted -> fresh start */ }
   }
@@ -416,16 +412,7 @@
   /* ============================================================
      VIEW: PRACTICE / TEST SETUP
      ============================================================ */
-  function recent() {
-    try { const r = JSON.parse(store.get("jee_recent")); if (r && r.ids && r.tpl) return r; } catch (e) { /* none yet */ }
-    return { ids: [], tpl: [] };
-  }
-  function remember(qs) {
-    const r = recent();
-    store.set("jee_recent", JSON.stringify({ ids: r.ids.concat(qs.map((q) => q.id)).slice(-150), tpl: r.tpl.concat(qs.map((q) => q.tplId)).slice(-150) }));
-  }
-
-  function filteredPool(n) {
+  function filteredPool() {
     let pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (!setup.pyqOnly || q.pyq) && (setup.chapter === "all" || q.c === setup.chapter));
     if (!pool.length && setup.pyqOnly) pool = QUESTIONS.filter((q) => setup.subjects.includes(q.s) && setup.levels.includes(q.lvl) && (setup.chapter === "all" || q.c === setup.chapter));
     if (setup.smart) {
@@ -439,10 +426,9 @@
       pool = pool.map((q) => ({ q, k: score(q) + Math.random() * 1.2 }))
                  .sort((a, b) => b.k - a.k)
                  .map((x) => x.q);
-      return pickFresh(pool, n, [], recent().ids); // keep mistakes first
+      return pool;
     }
-    const r = recent();
-    return pickFresh(shuffle(pool), n, r.tpl, r.ids);
+    return shuffle(pool);
   }
 
   function availableCount() {
@@ -462,7 +448,7 @@
         ${SUBJECT_META[s].icon} ${s}
       </button>`).join("");
 
-    const levelPills = [1, 2, 3].map((l) => `
+    const levelPills = [2, 3].map((l) => `
       <button class="pill ${setup.levels.includes(l) ? "on" : ""}" data-level="${l}">${LEVEL_LABELS[l]}</button>`).join("");
 
     const countPills = [5, 10, 20, 30].map((c) => `
@@ -596,11 +582,10 @@
   }
 
   function startQuiz(mode) {
-    const pool = filteredPool(setup.count);
+    const pool = filteredPool();
     const n = Math.min(setup.count, pool.length);
     if (!n) return;
     const items = pool.slice(0, n).map((q) => ({ q: shuffleQuestion(q), selected: null, checked: false, correct: null, flagged: false, hintUsed: false }));
-    remember(pool.slice(0, n));
     quiz = {
       mode,
       items,
@@ -1218,14 +1203,14 @@
       if (bankFilter.subject !== "all" && q.s !== bankFilter.subject) return false;
       if (bankFilter.level && q.lvl !== bankFilter.level) return false;
       if (bankFilter.pyq && !q.pyq) return false;
-      if (qLower && !(q.q + " " + q.c).toLowerCase().includes(qLower)) return false;
+      if (qLower && !(q.q + " " + q.c + " " + (q.yr || "")).toLowerCase().includes(qLower)) return false;
       return true;
     });
 
     const visible = list.slice(0, bankFilter.limit);
     const pills = ["all"].concat(SUBJECTS).map((s) => `<button class="pill ${bankFilter.subject === s ? "on" : ""}" data-bsub="${s}">${s === "all" ? "All subjects" : SUBJECT_META[s].icon + " " + s}</button>`).join("")
       + `<button class="pill ${bankFilter.pyq ? "on gold" : ""}" id="bankPyq">PYQ only</button>`;
-    const lvlPills = [0, 1, 2, 3].map((l) => `<button class="pill ${bankFilter.level === l ? "on" : ""}" data-blvl="${l}">${l === 0 ? "All levels" : LEVEL_LABELS[l]}</button>`).join("");
+    const lvlPills = [0, 2, 3].map((l) => `<button class="pill ${bankFilter.level === l ? "on" : ""}" data-blvl="${l}">${l === 0 ? "All levels" : LEVEL_LABELS[l]}</button>`).join("");
 
     const rows = visible.map((q) => `
       <details class="bank-q">
@@ -1257,7 +1242,7 @@
         <div class="card-title">📚 Browse all ${QUESTIONS.length.toLocaleString()} questions <small>tap a question to reveal the answer</small></div>
         <div class="pill-row" id="bankPills" style="margin-bottom:8px">${pills}</div>
         <div class="pill-row" id="bankLvlPills" style="margin-bottom:12px">${lvlPills}</div>
-        <input id="bankSearch" placeholder="Search questions or chapters…" value="${esc(bankFilter.search)}"
+        <input id="bankSearch" placeholder="Search questions, chapters, or book style (HCV, Irodov, Black Book, Avasthi)…" value="${esc(bankFilter.search)}"
           style="width:100%;background:var(--surface);border:1px solid var(--line);color:var(--text);padding:11px 13px;border-radius:11px;font-size:14px;outline:none" />
         <p class="small muted" style="margin:12px 0 0">Showing ${visible.length.toLocaleString()} of ${list.length.toLocaleString()} matching questions · W = Warm-up, M = JEE Main, A = JEE Advanced</p>
       </div>
@@ -1484,11 +1469,9 @@ node server.js
             </label>
             <label class="mini-field">Difficulty
               <select id="bLevels">
-                <option value="all">Balanced JEE (All levels)</option>
-                <option value="1">Warm-up only (45s)</option>
+                <option value="2,3" selected>JEE Main + Advanced</option>
                 <option value="2">JEE Main only (90s)</option>
-                <option value="2,3" selected>Main + Advanced</option>
-                <option value="3">JEE Advanced only (150s)</option>
+                <option value="3">JEE Advanced only (180s)</option>
               </select>
             </label>
             <label class="mini-field">Chapter
@@ -1555,7 +1538,7 @@ node server.js
       const levelsRaw = $("#bLevels", view).value;
       createBattle(name, {
         subjects: ["Physics", "Chemistry", "Maths"],
-        levels: levelsRaw === "all" ? [1, 2, 3] : levelsRaw.split(",").map(Number),
+        levels: levelsRaw.split(",").map(Number),
         count: Number($("#bCount", view).value),
         timer: Number($("#bTimer", view).value),
         chapter: $("#bChapter", view) ? $("#bChapter", view).value : "all",
@@ -1647,7 +1630,7 @@ node server.js
         <div class="field">
           <div class="field-label">Difficulty</div>
           <div class="pill-row" id="lobbyLevels">
-            ${[["1,2,3","Balanced JEE"],["1","Warm-up"],["2","JEE Main"],["2,3","Main + Adv"],["3","JEE Advanced"]].map(([val, lbl]) => {
+            ${[["2,3","Main + Adv"],["2","JEE Main"],["3","JEE Advanced"]].map(([val, lbl]) => {
               const cur = s.levels.slice().sort().join(",");
               return `<button class="pill ${cur === val ? "on" : ""}" data-llevels="${val}">${lbl}</button>`;
             }).join("")}
@@ -2134,19 +2117,4 @@ node server.js
   if (!maybeJoinFromLink()) {
     if (!maybeRejoinSaved()) render();
   } else render();
-
-  /* used by the scroll story's floor picker */
-  window.openChapter = function (chapter, mode) {
-    const item = QUESTIONS.find((q) => q.c === chapter);
-    if (!item) return;
-    state.view = mode === "battle" ? "battle" : "practice";
-    if (mode !== "battle") {
-      setup.chapter = chapter;
-      if (!setup.subjects.includes(item.s)) setup.subjects.push(item.s);
-      startQuiz("practice");
-    }
-    render();
-    const sel = document.getElementById("bChapter");
-    if (mode === "battle" && sel) sel.value = chapter;
-  };
 })();
